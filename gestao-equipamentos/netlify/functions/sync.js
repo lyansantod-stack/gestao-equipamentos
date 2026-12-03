@@ -15,13 +15,16 @@ const DEFAULT_USERS = [
 const KEY = 'fleet-state';
 
 async function loadStore(store) {
-  const state = { occurrences: [], users: DEFAULT_USERS, history: [], catalog: null };
+  const state = { occurrences: [], users: DEFAULT_USERS, history: [], catalog: null, softwareUpdates: {} };
   const saved = await store.get(KEY, { type: 'json' });
   if (saved) {
     if (Array.isArray(saved.occurrences)) state.occurrences = saved.occurrences;
     if (Array.isArray(saved.users) && saved.users.length > 0) state.users = saved.users;
     if (Array.isArray(saved.history)) state.history = saved.history;
     if (Array.isArray(saved.catalog)) state.catalog = saved.catalog;
+    if (saved.softwareUpdates && typeof saved.softwareUpdates === 'object' && !Array.isArray(saved.softwareUpdates)) {
+      state.softwareUpdates = saved.softwareUpdates;
+    }
   }
   return state;
 }
@@ -51,10 +54,23 @@ exports.handler = async (event) => {
         const map = new Map(state.occurrences.map(o => [o.id, o]));
         data.changes.forEach(c => {
           if (!c || !c.id) return;
+          if (c.status === 'NORMAL') {
+            map.delete(c.id);
+            return;
+          }
           const existing = map.get(c.id);
-          if (existing && (existing.updatedAt || '') > (c.updatedAt || '')) return;
-          if (c.status === 'NORMAL') map.delete(c.id);
-          else map.set(c.id, c);
+          const cTime = c.updatedAt || new Date().toISOString();
+          if (existing && existing.updatedAt && existing.updatedAt > cTime) return;
+          map.set(c.id, { ...c, updatedAt: cTime });
+        });
+        state.occurrences = Array.from(map.values());
+      }
+
+      // Exclusões explícitas imediatas (por ID)
+      if (Array.isArray(data.deletions) && data.deletions.length) {
+        const map = new Map(state.occurrences.map(o => [o.id, o]));
+        data.deletions.forEach(delId => {
+          if (delId) map.delete(delId);
         });
         state.occurrences = Array.from(map.values());
       }
@@ -69,6 +85,22 @@ exports.handler = async (event) => {
 
       if (Array.isArray(data.users) && data.users.length > 0) state.users = data.users;
       if (Array.isArray(data.catalog)) state.catalog = data.catalog;
+
+      // Atualizações de Software: merge individual por ID de equipamento (savedAt mais recente vence)
+      if (data.softwareChanges && typeof data.softwareChanges === 'object' && !Array.isArray(data.softwareChanges)) {
+        if (!state.softwareUpdates || typeof state.softwareUpdates !== 'object') state.softwareUpdates = {};
+        Object.entries(data.softwareChanges).forEach(([eqId, sw]) => {
+          if (!eqId) return;
+          if (sw === null) {
+            delete state.softwareUpdates[eqId];
+            return;
+          }
+          const existing = state.softwareUpdates[eqId];
+          const incomingTime = sw.savedAt || new Date().toISOString();
+          if (existing && existing.savedAt && existing.savedAt > incomingTime) return;
+          state.softwareUpdates[eqId] = { ...sw, savedAt: incomingTime };
+        });
+      }
 
       await store.setJSON(KEY, state);
       return { statusCode: 200, headers, body: JSON.stringify({ success: true, data: state }) };

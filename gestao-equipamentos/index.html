@@ -573,6 +573,99 @@ select:disabled { opacity: .75; cursor: not-allowed; }
 .timeline-item:last-child { border-bottom: 0; }
 .badge-operador { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-weight: 700; font-size: 10px; padding: 2px 7px; border-radius: 999px; }
 
+/* ---------- Aba Software (Bolinhas em Azul) ---------- */
+:root {
+  --sw-azul: #2563eb;
+  --sw-azul-bg: #dbeafe;
+  --sw-azul-dk: #60a5fa;
+  --sw-azul-vivo: #3b82f6;
+}
+.contador--azul { background: var(--sw-azul-vivo); color: #fff; }
+.pt--sw-ok {
+  border-radius: 50%;
+  transform: scale(1.18);
+  background: var(--sw-azul-vivo);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .25), 0 0 14px var(--sw-azul-vivo);
+}
+button.pt--sw-ok { cursor: pointer; }
+button.pt--sw-ok:hover {
+  transform: scale(1.55);
+  background: var(--sw-azul-dk);
+  box-shadow: 0 0 0 4px rgba(96, 165, 250, .35), 0 0 18px var(--sw-azul-dk);
+}
+.sw-badge-atualizada {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, .22);
+  color: #93c5fd;
+  font-weight: 600;
+}
+.numero--azul b { color: #60a5fa; }
+.uf__barra--azul i { background: linear-gradient(90deg, #1d4ed8, #3b82f6); }
+.sw-toggle-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--aco-200);
+  background: #fff;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.sw-toggle-card.ativo {
+  border-color: var(--sw-azul-vivo);
+  background: #eff6ff;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .14);
+}
+.sw-toggle-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--aco-300);
+  flex: none;
+  transition: all .18s ease;
+}
+.sw-toggle-card.ativo .sw-toggle-dot {
+  border-radius: 50%;
+  background: var(--sw-azul-vivo);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, .22), 0 0 12px var(--sw-azul-vivo);
+}
+.btn--azul {
+  background: var(--sw-azul);
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(37, 99, 235, .85);
+}
+.btn--azul:hover { background: #1d4ed8; }
+.sw-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+}
+.sw-quick-chip:hover { background: #dbeafe; }
+.sw-card-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.oc--sw { grid-template-columns: minmax(0, 1fr) 250px; }
+@media (max-width: 860px) { .oc--sw { grid-template-columns: minmax(0, 1fr); } }
+
   </style>
 </head>
 <body>
@@ -580,6 +673,11 @@ select:disabled { opacity: .75; cursor: not-allowed; }
     <symbol id="i-maquinas" viewBox="0 0 24 24">
       <path d="M2 20h20M5 20V8l5 4V8l5 4V4h5v16H5z"/>
       <circle cx="17.5" cy="8.5" r="1.5"/>
+    </symbol>
+    <symbol id="i-software" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="16" rx="2.5"/>
+      <rect x="9" y="9" width="6" height="6" rx="1"/>
+      <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3"/>
     </symbol>
   </svg>
 
@@ -602,6 +700,7 @@ select:disabled { opacity: .75; cursor: not-allowed; }
         <button id="btn-view-email" data-view="email" onclick="switchView('email')" title="Alertas"><svg class="ico" aria-hidden="true"><use href="#i-email"/></svg><span>Alertas</span></button>
         <button id="btn-view-history" data-view="history" onclick="switchView('history')" title="Histórico"><svg class="ico" aria-hidden="true"><use href="#i-historico"/></svg><span>Histórico</span></button>
         <button id="btn-view-machines" data-view="machines" onclick="switchView('machines')" title="Máquinas"><svg class="ico" aria-hidden="true"><use href="#i-maquinas"/></svg><span>Máquinas</span></button>
+        <button id="btn-view-software" data-view="software" onclick="switchView('software')" title="Atualização de Software"><svg class="ico" aria-hidden="true"><use href="#i-software"/></svg><span>Software</span><em class="contador contador--azul contador-software hidden">0</em></button>
         <div class="nav__sep so-master hidden"></div>
         <button id="btn-view-users" data-view="users" class="so-master hidden" onclick="switchView('users')" title="Usuários"><svg class="ico" aria-hidden="true"><use href="#i-usuarios"/></svg><span>Usuários</span></button>
       </nav>
@@ -828,6 +927,7 @@ select:disabled { opacity: .75; cursor: not-allowed; }
                 <option value="ATUALIZACAO_CONTROLADOR">Atualização do controlador</option>
                 <option value="EXCLUSAO">Exclusão de ocorrência</option>
                 <option value="BAIXA">Baixa / problema resolvido</option>
+                <option value="ATUALIZACAO_SOFTWARE">Atualização de software</option>
                 <option value="GESTAO_USUARIO">Gestão de usuário</option>
               </select></label>
             <label class="seletor" style="--pad: 62px"><small>Conta</small>
@@ -922,6 +1022,85 @@ select:disabled { opacity: .75; cursor: not-allowed; }
           </div>
           <div id="machines-catalog-empty" class="vazio hidden" style="padding:40px; text-align:center;">
             <p>Nenhuma máquina encontrada para os filtros selecionados.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== SOFTWARE (ATUALIZAÇÕES EM AZUL) ===================== -->
+      <section id="view-software" class="vista hidden">
+        <div class="topo">
+          <div>
+            <h1>Atualização de Software</h1>
+            <p>Controle de versões da frota: <span id="sw-header-total">146</span> equipamentos, <span id="sw-header-tecs">7</span> técnicos. Clique em qualquer bolinha para editar ou marcar em azul como atualizada.</p>
+          </div>
+          <div class="topo__acoes">
+            <button type="button" class="btn btn--claro" onclick="exportSoftwareCSV()"><svg class="ico" aria-hidden="true"><use href="#i-baixar"/></svg>Exportar CSV</button>
+          </div>
+        </div>
+
+        <section class="frota" aria-label="Situação de atualização de software da frota">
+          <div class="frota__cabeca">
+            <div>
+              <p class="frota__rotulo" id="sw-frota-data">Software da frota agora</p>
+              <h2 class="frota__manchete" id="sw-frota-manchete"><em style="color: var(--sw-azul-dk);">0</em> equipamentos atualizados</h2>
+              <p class="frota__sub" id="sw-frota-sub">Cada ponto é um equipamento. Toque em qualquer bolinha para marcar em azul e adicionar as informações da atualização de software.</p>
+            </div>
+            <div class="numeros">
+              <div class="numero"><b id="sw-stat-total">0</b><span>equipamentos</span></div>
+              <div class="numero numero--azul"><b id="sw-stat-updated">0</b><span>atualizados (azul)</span></div>
+              <div class="numero"><b id="sw-stat-pending">0</b><span>pendentes</span></div>
+              <div class="numero numero--azul"><b id="sw-stat-pct">0%</b><span>concluído</span></div>
+            </div>
+          </div>
+          <div id="sw-tech-breakdown-list" class="tecnicos"></div>
+          <div class="legenda" id="sw-frota-legenda">
+            <span style="--cor: #60a5fa"><i style="background:#3b82f6; box-shadow: 0 0 8px #3b82f6;"></i>Atualizada (última versão do software)</span>
+            <span class="ok"><i></i>Aguardando atualização</span>
+            <span style="margin-left:auto; color:#9fbfab;">Clique em qualquer bolinha para editar as informações</span>
+          </div>
+          <div id="sw-matrix-tooltip" class="matrix-tooltip hidden" aria-hidden="true"></div>
+        </section>
+
+        <div class="grade-painel">
+          <div class="coluna">
+            <section class="filtros" aria-label="Filtros de atualização de software">
+              <div class="filtros__linha">
+                <label class="busca"><svg class="ico" aria-hidden="true"><use href="#i-busca"/></svg><input type="text" id="sw-search-input" placeholder="Buscar por cliente, código, EQP ou versão do software" oninput="renderSoftwareView()" aria-label="Buscar equipamento em software"></label>
+                <label class="chave" style="background:#eff6ff; color:#1d4ed8;" title="Mostra só os equipamentos já marcados em azul como atualizados">
+                  <input type="checkbox" id="sw-toggle-updated-only" onchange="onSoftwareToggleUpdatedOnly()"><span class="chave__trilho"></span>Só atualizados
+                </label>
+              </div>
+              <div class="filtros__linha filtros__linha--sel">
+                <label class="seletor" style="--pad: 74px"><small>Técnico</small>
+                  <select id="sw-filter-tech" onchange="renderSoftwareView()" aria-label="Filtrar software por técnico">
+                    <option value="all">Todos</option>
+                  </select></label>
+                <label class="seletor" style="--pad: 66px"><small>Estado</small>
+                  <select id="sw-filter-region" onchange="renderSoftwareView()" aria-label="Filtrar software por estado">
+                    <option value="all">Todos</option>
+                  </select></label>
+                <select id="sw-filter-status" class="hidden" onchange="renderSoftwareView()" aria-hidden="true">
+                  <option value="all">Todos</option>
+                  <option value="UPDATED">Atualizados</option>
+                  <option value="PENDING">Pendentes</option>
+                </select>
+              </div>
+              <div class="chips" id="sw-status-chips"></div>
+            </section>
+
+            <div class="secao-cabeca"><h2>Equipamentos e versões</h2><p id="sw-fila-sub">clique em qualquer máquina ou bolinha acima para editar a atualização de software</p></div>
+            <div id="sw-cards-grid" class="fila"></div>
+            <div id="sw-empty-state" class="vazio-estado hidden">
+              <div class="vazio-estado__ico" style="background:#eff6ff; color:var(--sw-azul); box-shadow:0 0 0 10px rgba(37,99,235,.08);"><svg class="ico" aria-hidden="true"><use href="#i-software"/></svg></div>
+              <h3>Nenhum equipamento encontrado</h3>
+              <p>Nenhum equipamento corresponde aos filtros escolhidos. Limpe os filtros para ver toda a frota.</p>
+              <button type="button" class="btn btn--azul" onclick="limparFiltrosSoftware()">Limpar filtros</button>
+            </div>
+          </div>
+
+          <div class="coluna coluna--lado">
+            <section class="cartao"><h3>Atualizados por estado</h3><div class="uf" id="sw-uf-list"></div><p class="uf__nota" id="sw-uf-nota"></p></section>
+            <section class="cartao"><h3>Últimas atualizações de software</h3><ul class="mov" id="sw-recent-list"></ul></section>
           </div>
         </div>
       </section>
@@ -1159,11 +1338,81 @@ select:disabled { opacity: .75; cursor: not-allowed; }
     </div>
   </div>
 
+  <!-- GAVETA: EDITAR ATUALIZAÇÃO DE SOFTWARE DA BOLINHA AZUL -->
+  <div id="modal-software-update" class="hidden">
+    <div class="veu" onclick="closeSoftwareModal()"></div>
+    <aside class="gaveta" role="dialog" aria-modal="true" aria-labelledby="sw-modal-title">
+      <div class="gaveta__cabeca">
+        <div class="gaveta__topo">
+          <div style="min-width:0">
+            <h2 id="sw-modal-title">Cliente</h2>
+            <div class="oc__meta" id="sw-modal-sub"></div>
+          </div>
+          <button type="button" class="icone-btn" onclick="closeSoftwareModal()" title="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="gaveta__selos">
+          <span id="sw-modal-status-badge" class="selo">--</span>
+        </div>
+      </div>
+
+      <form id="form-software-update" onsubmit="handleSaveSoftwareUpdate(event)" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+        <div class="gaveta__corpo">
+          <input type="hidden" id="sw-modal-equip-id" value="">
+
+          <div class="bloco">
+            <h4>Status da atualização (bolinha azul)</h4>
+            <label id="sw-toggle-card" class="sw-toggle-card" for="sw-modal-updated">
+              <input type="checkbox" id="sw-modal-updated" onchange="syncSoftwareToggleUI()" style="position:absolute; opacity:0; width:1px; height:1px;">
+              <span class="sw-toggle-dot" aria-hidden="true"></span>
+              <div style="flex:1; min-width:0;">
+                <b id="sw-toggle-title" style="display:block; font-size:14.5px;">Marcar como atualizada (bolinha azul)</b>
+                <small id="sw-toggle-desc" style="color:var(--texto-2); font-size:12.5px;">Quando marcado, a bolinha deste equipamento fica azul indicando a última versão do software.</small>
+              </div>
+            </label>
+          </div>
+
+          <div class="bloco">
+            <label class="rotulo" for="sw-modal-version">Versão do Software</label>
+            <input type="text" id="sw-modal-version" class="campo-input" placeholder="Ex.: v2.4.1 ou Última versão instalada">
+            <div id="sw-quick-version-wrap" class="hidden">
+              <button type="button" id="sw-quick-version-btn" class="sw-quick-chip" onclick="aplicarUltimaVersaoSoftware()">Usar última versão digitada</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="bloco">
+              <label class="rotulo" for="sw-modal-date">Data da atualização</label>
+              <input type="date" id="sw-modal-date" class="campo-input">
+            </div>
+            <div class="bloco">
+              <label class="rotulo" for="sw-modal-author">Responsável / Técnico</label>
+              <input type="text" id="sw-modal-author" class="campo-input" placeholder="Ex.: Técnico Leandro">
+            </div>
+          </div>
+
+          <div class="bloco">
+            <label class="rotulo" for="sw-modal-notes">Informações / Observações da atualização</label>
+            <textarea id="sw-modal-notes" class="campo-texto" rows="4" placeholder="Adicione detalhes sobre a versão instalada, parâmetros ajustados ou observações técnicas..."></textarea>
+          </div>
+
+          <div id="sw-modal-last-saved" class="quando hidden"></div>
+        </div>
+
+        <div class="gaveta__pe">
+          <button type="button" id="sw-btn-clear" class="btn btn--perigo hidden" onclick="clearSoftwareUpdateForCurrent()" title="Remover marcação azul deste equipamento"><svg class="ico" aria-hidden="true"><use href="#i-lixo"/></svg>Remover azul</button>
+          <button type="button" class="btn btn--claro" onclick="closeSoftwareModal()">Cancelar</button>
+          <button type="submit" id="sw-btn-save" class="btn btn--azul"><svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>Salvar informações</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
 
   
-  <nav class="barra-inferior" aria-label="Navegação móvel">
+  <nav class="barra-inferior" style="--n: 6" aria-label="Navegação móvel">
     <button data-view="controller" class="ativo" onclick="switchView('controller')"><svg class="ico" aria-hidden="true"><use href="#i-painel"/></svg><span>Painel</span><em class="contador contador-pendencias">0</em></button>
     <button data-view="mobile" onclick="switchView('mobile')"><svg class="ico" aria-hidden="true"><use href="#i-celular"/></svg><span>Campo</span></button>
+    <button data-view="software" onclick="switchView('software')"><svg class="ico" aria-hidden="true"><use href="#i-software"/></svg><span>Software</span></button>
     <button data-view="machines" onclick="switchView('machines')"><svg class="ico" aria-hidden="true"><use href="#i-maquinas"/></svg><span>Máquinas</span></button>
     <button data-view="email" onclick="switchView('email')"><svg class="ico" aria-hidden="true"><use href="#i-email"/></svg><span>Alertas</span></button>
     <button data-view="history" onclick="switchView('history')"><svg class="ico" aria-hidden="true"><use href="#i-historico"/></svg><span>Histórico</span></button>
@@ -1589,6 +1838,18 @@ select:disabled { opacity: .75; cursor: not-allowed; }
       localStorage.setItem('fleet_v10_active_sync', JSON.stringify(machinesData));
     }
 
+    let softwareUpdatesData = {};
+    let cloudSoftwareSnapshot = {};
+
+    function saveSoftwareLocalCache() {
+      localStorage.setItem('fleet_v9_software_updates', JSON.stringify(softwareUpdatesData));
+    }
+
+    function swFingerprint(sw) {
+      if (!sw) return '';
+      return JSON.stringify([!!sw.updated, sw.version || '', sw.notes || '', sw.updatedBy || '', sw.updatedDate || '', sw.savedAt || '']);
+    }
+
     // =========================================================================
     // SINCRONIZAÇÃO EM NUVEM (NETLIFY BLOBS)
     // =========================================================================
@@ -1647,6 +1908,42 @@ select:disabled { opacity: .75; cursor: not-allowed; }
         }
       }
 
+      // Atualizações de Software (Bolinhas Azuis)
+      if (store.softwareUpdates && typeof store.softwareUpdates === 'object' && !Array.isArray(store.softwareUpdates)) {
+        const nextSwSnapshot = {};
+        let swChanged = false;
+        const mergedSw = { ...softwareUpdatesData };
+
+        Object.entries(store.softwareUpdates).forEach(([eqId, cloudSw]) => {
+          if (!eqId || !cloudSw) return;
+          nextSwSnapshot[eqId] = swFingerprint(cloudSw);
+          const localSw = mergedSw[eqId];
+          if (!localSw || !localSw.savedAt || (cloudSw.savedAt && cloudSw.savedAt >= localSw.savedAt)) {
+            if (swFingerprint(localSw) !== swFingerprint(cloudSw)) {
+              mergedSw[eqId] = { ...cloudSw };
+              swChanged = true;
+            }
+          }
+        });
+
+        // Remove localmente itens removidos na nuvem que já haviam sido sincronizados antes
+        Object.keys(cloudSoftwareSnapshot).forEach(oldId => {
+          if (!Object.prototype.hasOwnProperty.call(store.softwareUpdates, oldId)) {
+            if (mergedSw[oldId]) {
+              delete mergedSw[oldId];
+              swChanged = true;
+            }
+          }
+        });
+
+        cloudSoftwareSnapshot = nextSwSnapshot;
+        if (swChanged) {
+          softwareUpdatesData = mergedSw;
+          saveSoftwareLocalCache();
+          renderSoftwareView();
+        }
+      }
+
       // Ocorrências
       const newDataset = generateDataset();
       const newSnapshot = {};
@@ -1686,6 +1983,7 @@ select:disabled { opacity: .75; cursor: not-allowed; }
         saveLocalCache();
         renderControllerView();
         renderMachinesCatalogView();
+        renderSoftwareView();
         renderEmailPreview();
         renderTechBreakdown();
         populateClientFilterOptions();
@@ -1746,6 +2044,21 @@ select:disabled { opacity: .75; cursor: not-allowed; }
 
       const historyAdd = historyLogs.filter(h => !cloudHistoryIds.has(h.id));
       const usersJson = JSON.stringify(usersData);
+
+      // Detecta alterações locais pendentes em softwareUpdatesData
+      const softwareChanges = {};
+      Object.entries(softwareUpdatesData).forEach(([eqId, sw]) => {
+        if (!sw) return;
+        if (swFingerprint(sw) !== (cloudSoftwareSnapshot[eqId] || '')) {
+          softwareChanges[eqId] = { ...sw };
+        }
+      });
+      if (opts.softwareChanges && typeof opts.softwareChanges === 'object') {
+        Object.entries(opts.softwareChanges).forEach(([eqId, sw]) => {
+          softwareChanges[eqId] = sw === null ? null : { ...sw };
+        });
+      }
+
       const payload = { 
         data: { 
           changes, 
@@ -1760,6 +2073,7 @@ select:disabled { opacity: .75; cursor: not-allowed; }
           }))
         } 
       };
+      if (Object.keys(softwareChanges).length > 0) payload.data.softwareChanges = softwareChanges;
       if (cloudUsersJson !== null && usersJson !== cloudUsersJson) payload.data.users = usersData;
 
       syncInFlight = true;
@@ -1779,6 +2093,12 @@ select:disabled { opacity: .75; cursor: not-allowed; }
           });
           deletions.forEach(id => { delete cloudSnapshot[id]; });
           historyAdd.forEach(h => cloudHistoryIds.add(h.id));
+          if (payload.data.softwareChanges) {
+            Object.entries(payload.data.softwareChanges).forEach(([eqId, sw]) => {
+              if (sw === null) delete cloudSoftwareSnapshot[eqId];
+              else cloudSoftwareSnapshot[eqId] = swFingerprint(sw);
+            });
+          }
           if (payload.data.users) cloudUsersJson = usersJson;
           setCloudBadgeStatus(true);
         } else {
@@ -2012,6 +2332,7 @@ select:disabled { opacity: .75; cursor: not-allowed; }
       document.getElementById('view-history').classList.add('hidden');
       document.getElementById('view-users').classList.add('hidden');
       if (document.getElementById('view-machines')) document.getElementById('view-machines').classList.add('hidden');
+      if (document.getElementById('view-software')) document.getElementById('view-software').classList.add('hidden');
 
       // Update sidebar nav buttons
       document.querySelectorAll('.nav button').forEach(b => {
@@ -2024,7 +2345,7 @@ select:disabled { opacity: .75; cursor: not-allowed; }
       });
 
       // Update mobile header title
-      const titulos = { controller: 'Painel', mobile: 'Campo', email: 'Alertas', history: 'Histórico', machines: 'Máquinas', users: 'Usuários' };
+      const titulos = { controller: 'Painel', mobile: 'Campo', email: 'Alertas', history: 'Histórico', machines: 'Máquinas', software: 'Software', users: 'Usuários' };
       const tituloEl = document.getElementById('topo-celular-titulo');
       if (tituloEl) tituloEl.textContent = titulos[viewName] || 'Painel';
 
@@ -2045,6 +2366,9 @@ select:disabled { opacity: .75; cursor: not-allowed; }
         document.getElementById('view-machines').classList.remove('hidden');
         populateMachineTechFilter();
         renderMachinesCatalogView();
+      } else if (viewName === 'software') {
+        document.getElementById('view-software').classList.remove('hidden');
+        renderSoftwareView();
       } else if (viewName === 'users') {
         if (!currentUser || currentUser.role !== 'MASTER') {
           alert('🔒 Acesso exclusivo do Controlador Master.');
@@ -3087,6 +3411,9 @@ select:disabled { opacity: .75; cursor: not-allowed; }
       }
 
       const newId = `EQP-${clientCode}-${equipNumber}`;
+      let directChanges = [];
+      let deletions = [];
+      let softwareChanges = {};
 
       if (mode === 'create') {
         if (machinesData.some(x => x.id === newId)) {
@@ -3112,6 +3439,7 @@ select:disabled { opacity: .75; cursor: not-allowed; }
           updates: []
         };
         machinesData.push(newMachine);
+        if (status !== 'NORMAL') directChanges.push(newMachine);
 
         addHistoryLog({
           action: 'GESTAO_USUARIO',
@@ -3125,9 +3453,6 @@ select:disabled { opacity: .75; cursor: not-allowed; }
       } else {
         const m = machinesData.find(x => x.id === targetId);
         if (!m) { alert('Máquina não encontrada para edição.'); return; }
-
-        let directChanges = [];
-        let deletions = [];
 
         // Verifica se há colisão de ID com outra máquina (ex: troca de números)
         const duplicate = machinesData.find(x => x.id === newId && x.id !== targetId);
@@ -3153,6 +3478,26 @@ select:disabled { opacity: .75; cursor: not-allowed; }
           m.id = newId;
           m.updatedAt = new Date().toISOString();
 
+          // Migra registros de software se existirem
+          const swTarget = softwareUpdatesData[oldTargetId];
+          const swDup = softwareUpdatesData[oldDupId];
+          if (swTarget || swDup) {
+            delete softwareUpdatesData[oldTargetId];
+            delete softwareUpdatesData[oldDupId];
+            softwareChanges[oldTargetId] = null;
+            softwareChanges[oldDupId] = null;
+            const nowSw = new Date().toISOString();
+            if (swTarget) {
+              softwareUpdatesData[m.id] = { ...swTarget, savedAt: nowSw };
+              softwareChanges[m.id] = softwareUpdatesData[m.id];
+            }
+            if (swDup) {
+              softwareUpdatesData[duplicate.id] = { ...swDup, savedAt: nowSw };
+              softwareChanges[duplicate.id] = softwareUpdatesData[duplicate.id];
+            }
+            saveSoftwareLocalCache();
+          }
+
           delete cloudSnapshot[oldTargetId];
           delete cloudSnapshot[oldDupId];
 
@@ -3173,6 +3518,14 @@ select:disabled { opacity: .75; cursor: not-allowed; }
           if (targetId !== newId) {
             delete cloudSnapshot[targetId];
             deletions.push(targetId);
+            if (softwareUpdatesData[targetId]) {
+              const movedSw = { ...softwareUpdatesData[targetId], savedAt: new Date().toISOString() };
+              delete softwareUpdatesData[targetId];
+              softwareUpdatesData[newId] = movedSw;
+              softwareChanges[targetId] = null;
+              softwareChanges[newId] = movedSw;
+              saveSoftwareLocalCache();
+            }
           }
 
           m.clientName = clientName;
@@ -3208,28 +3561,29 @@ select:disabled { opacity: .75; cursor: not-allowed; }
             details: `✏️ DADOS DA MÁQUINA EDITADOS: de [${oldInfo}] para [EQP ${equipNumber} (${clientName}) - ${tech} - ${status}].`
           });
         }
-
-        saveCatalogList(machinesData.map(m => ({
-          clientName: m.clientName,
-          clientCode: m.clientCode,
-          equipNumber: m.equipNumber,
-          tech: m.tech,
-          state: m.state || 'SP'
-        })));
-
-        closeMachineModal();
-        saveLocalCache();
-        await pushCloudData({ directChanges, deletions });
-
-        populateMachineTechFilter();
-        populateClientFilterOptions();
-        renderTechBreakdown();
-        renderMachinesCatalogView();
-        renderControllerView();
-        renderEmailPreview();
-
-        alert(`✅ Máquina ${equipNumber} salva com sucesso e sincronizada na nuvem!`);
       }
+
+      saveCatalogList(machinesData.map(m => ({
+        clientName: m.clientName,
+        clientCode: m.clientCode,
+        equipNumber: m.equipNumber,
+        tech: m.tech,
+        state: m.state || 'SP'
+      })));
+
+      closeMachineModal();
+      saveLocalCache();
+      await pushCloudData({ directChanges, deletions, softwareChanges });
+
+      populateMachineTechFilter();
+      populateClientFilterOptions();
+      renderTechBreakdown();
+      renderMachinesCatalogView();
+      renderSoftwareView();
+      renderControllerView();
+      renderEmailPreview();
+
+      alert(`✅ Máquina ${equipNumber} salva com sucesso e sincronizada na nuvem!`);
     }
 
     async function promptDeleteMachine(id) {
@@ -3279,6 +3633,7 @@ select:disabled { opacity: .75; cursor: not-allowed; }
       populateClientFilterOptions();
       renderTechBreakdown();
       renderMachinesCatalogView();
+      renderSoftwareView();
       renderControllerView();
       renderEmailPreview();
 
@@ -3590,6 +3945,631 @@ select:disabled { opacity: .75; cursor: not-allowed; }
     }
 
     // =========================================================================
+    // ABA DE ATUALIZAÇÃO DE SOFTWARE (BOLINHAS EM AZUL - EDITÁVEL)
+    // =========================================================================
+
+    function getSoftwareInfo(equipId) {
+      return softwareUpdatesData[equipId] || null;
+    }
+
+    function formatShortDateBR(dateStr) {
+      if (!dateStr) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        const [y, m, d] = dateStr.split('-');
+        return `${d}/${m}/${y}`;
+      }
+      return formatDateTime(dateStr);
+    }
+
+    function populateSoftwareFilters() {
+      const techSel = document.getElementById('sw-filter-tech');
+      const ufSel = document.getElementById('sw-filter-region');
+
+      const ordemPadrao = [
+        'Técnico João',
+        'Técnico Cauê',
+        'Técnico Anderson',
+        'Técnico Otávio',
+        'Técnico Antônio',
+        'Técnico Francisco',
+        'Técnico Bruno'
+      ];
+      const techSet = new Set(ordemPadrao);
+      const ufSet = new Set();
+      machinesData.forEach(m => {
+        if (m.tech) techSet.add(m.tech);
+        if (m.state) ufSet.add(m.state);
+      });
+
+      if (techSel) {
+        const cur = techSel.value || 'all';
+        techSel.innerHTML = '<option value="all">Todos</option>' +
+          Array.from(techSet).map(t => `<option value="${esc(t)}">${esc(t.replace('Técnico ', ''))}</option>`).join('');
+        if (cur === 'all' || techSet.has(cur)) techSel.value = cur;
+      }
+
+      if (ufSel) {
+        const curUf = ufSel.value || 'all';
+        ufSel.innerHTML = '<option value="all">Todos</option>' +
+          Array.from(ufSet).sort().map(uf => `<option value="${esc(uf)}">${esc(uf)}</option>`).join('');
+        if (curUf === 'all' || ufSet.has(curUf)) ufSel.value = curUf;
+      }
+    }
+
+    function filtrarSoftwareTecnico(tech) {
+      const sel = document.getElementById('sw-filter-tech');
+      if (sel) { sel.value = (sel.value === tech) ? 'all' : tech; renderSoftwareView(); }
+    }
+
+    function filtrarSoftwareEstado(uf) {
+      const sel = document.getElementById('sw-filter-region');
+      if (sel) { sel.value = (sel.value === uf) ? 'all' : uf; renderSoftwareView(); }
+    }
+
+    function filtrarSoftwareStatus(st) {
+      const sel = document.getElementById('sw-filter-status');
+      const toggle = document.getElementById('sw-toggle-updated-only');
+      if (sel) sel.value = st;
+      if (toggle) toggle.checked = (st === 'UPDATED');
+      renderSoftwareView();
+    }
+
+    function onSoftwareToggleUpdatedOnly() {
+      const toggle = document.getElementById('sw-toggle-updated-only');
+      const sel = document.getElementById('sw-filter-status');
+      if (sel && toggle) {
+        sel.value = toggle.checked ? 'UPDATED' : 'all';
+      }
+      renderSoftwareView();
+    }
+
+    function limparFiltrosSoftware() {
+      const s = document.getElementById('sw-search-input');
+      const t = document.getElementById('sw-filter-tech');
+      const u = document.getElementById('sw-filter-region');
+      const st = document.getElementById('sw-filter-status');
+      const tg = document.getElementById('sw-toggle-updated-only');
+      if (s) s.value = '';
+      if (t) t.value = 'all';
+      if (u) u.value = 'all';
+      if (st) st.value = 'all';
+      if (tg) tg.checked = false;
+      renderSoftwareView();
+    }
+
+    function renderSoftwareTechBreakdown() {
+      const container = document.getElementById('sw-tech-breakdown-list');
+      if (!container) return;
+      const currentTechVal = document.getElementById('sw-filter-tech')?.value || 'all';
+
+      const ordemPadrao = [
+        'Técnico João',
+        'Técnico Cauê',
+        'Técnico Anderson',
+        'Técnico Otávio',
+        'Técnico Antônio',
+        'Técnico Francisco',
+        'Técnico Bruno'
+      ];
+      const tecnicosSet = new Set(ordemPadrao);
+      machinesData.forEach(m => { if (m.tech) tecnicosSet.add(m.tech); });
+      const tecnicos = Array.from(tecnicosSet);
+
+      container.innerHTML = tecnicos.map(techName => {
+        const eqs = machinesData.filter(m => m.tech === techName);
+        if (!eqs.length) return '';
+        const updatedCount = eqs.filter(m => {
+          const sw = getSoftwareInfo(m.id);
+          return sw && sw.updated;
+        }).length;
+
+        const pontos = eqs.map(m => {
+          const sw = getSoftwareInfo(m.id);
+          const isUpdated = !!(sw && sw.updated);
+          const ver = sw && sw.version ? sw.version : '';
+          const notes = sw && sw.notes ? sw.notes : '';
+          const author = sw && sw.updatedBy ? sw.updatedBy : '';
+          const dt = sw && sw.updatedDate ? formatShortDateBR(sw.updatedDate) : (sw && sw.savedAt ? formatDateTime(sw.savedAt) : '');
+
+          if (isUpdated) {
+            const titleTxt = `${esc(m.clientName)} (EQP ${esc(m.equipNumber)}) - Software atualizado${ver ? ' (' + esc(ver) + ')' : ''}`;
+            return `<button type="button" class="pt pt--sw-ok" title="${titleTxt}" aria-label="Editar software ${esc(m.clientName)}" data-client="${esc(m.clientName)}" data-eqp="${esc(m.equipNumber)}" data-code="${esc(m.clientCode)}" data-updated="1" data-version="${esc(ver)}" data-notes="${esc(notes)}" data-author="${esc(author)}" data-date="${esc(dt)}" onclick="event.stopPropagation(); openSoftwareModal('${m.id}')"></button>`;
+          }
+          const titleTxt = `${esc(m.clientName)} (EQP ${esc(m.equipNumber)}) - Aguardando atualização de software`;
+          return `<button type="button" class="pt" title="${titleTxt}" aria-label="Atualizar software ${esc(m.clientName)}" data-client="${esc(m.clientName)}" data-eqp="${esc(m.equipNumber)}" data-code="${esc(m.clientCode)}" data-updated="0" data-version="${esc(ver)}" data-notes="${esc(notes)}" data-author="${esc(author)}" data-date="${esc(dt)}" onclick="event.stopPropagation(); openSoftwareModal('${m.id}')"></button>`;
+        }).join('');
+
+        const updTxt = updatedCount ? `<span class="sw-badge-atualizada">${updatedCount} ${updatedCount === 1 ? 'atualizada' : 'atualizadas'}</span>` : '';
+        const nomeCurto = techName.replace('Técnico ', '');
+        const ativo = (currentTechVal === techName) ? 'ativo' : '';
+
+        return `<div class="tecnico ${ativo}" onclick="filtrarSoftwareTecnico('${esc(techName)}')">
+          <button type="button" class="tecnico__nome" onclick="event.stopPropagation(); filtrarSoftwareTecnico('${esc(techName)}')" title="Filtrar por ${esc(techName)}" aria-pressed="${ativo === 'ativo'}">${esc(nomeCurto)}</button>
+          <span class="pontos">${pontos}</span>
+          <span class="tecnico__qtd">${updTxt}${eqs.length} equip.</span>
+        </div>`;
+      }).join('');
+    }
+
+    function renderSoftwareUfList(regionVal) {
+      const container = document.getElementById('sw-uf-list');
+      const notaEl = document.getElementById('sw-uf-nota');
+      if (!container) return;
+
+      const ufs = {};
+      machinesData.forEach(m => {
+        const uf = m.state || 'SP';
+        if (!ufs[uf]) ufs[uf] = { total: 0, updated: 0 };
+        ufs[uf].total++;
+        const sw = getSoftwareInfo(m.id);
+        if (sw && sw.updated) ufs[uf].updated++;
+      });
+
+      const keys = Object.keys(ufs).sort((a, b) => (ufs[b].updated - ufs[a].updated) || a.localeCompare(b));
+      container.innerHTML = keys.map(uf => {
+        const info = ufs[uf];
+        const pct = info.total ? Math.round((info.updated / info.total) * 100) : 0;
+        const ativo = regionVal === uf ? 'ativo' : '';
+        return `<button type="button" class="uf__linha ${ativo}" onclick="filtrarSoftwareEstado('${uf}')" title="Filtrar estado ${uf}">
+          <b>${uf}</b>
+          <span class="uf__barra uf__barra--azul"><i style="width:${pct}%"></i></span>
+          <span>${info.updated}/${info.total}</span>
+        </button>`;
+      }).join('');
+
+      if (notaEl) {
+        const estadosComAtualizacao = keys.filter(k => ufs[k].updated > 0).length;
+        notaEl.textContent = estadosComAtualizacao
+          ? `${estadosComAtualizacao} de ${keys.length} estados já possuem equipamentos atualizados.`
+          : 'Clique em um estado para filtrar os equipamentos.';
+      }
+    }
+
+    function renderSoftwareRecentList() {
+      const container = document.getElementById('sw-recent-list');
+      if (!container) return;
+
+      const recentes = machinesData
+        .map(m => ({ m, sw: getSoftwareInfo(m.id) }))
+        .filter(item => item.sw && item.sw.updated)
+        .sort((a, b) => (b.sw.savedAt || b.sw.updatedDate || '').localeCompare(a.sw.savedAt || a.sw.updatedDate || ''))
+        .slice(0, 6);
+
+      if (!recentes.length) {
+        container.innerHTML = '<li class="vazio">Nenhuma atualização de software registrada ainda. Clique em uma bolinha acima para iniciar.</li>';
+        return;
+      }
+
+      container.innerHTML = recentes.map(({ m, sw }) => `
+        <li>
+          <span class="mov__ico" style="--bg:#dbeafe; --cor:#2563eb;">${ic('software')}</span>
+          <div>
+            <button type="button" onclick="openSoftwareModal('${m.id}')" style="width:100%;">
+              <b>${esc(m.clientName)}</b> <small style="display:inline; color:var(--texto-3);">EQP ${esc(m.equipNumber)}</small>
+              <div style="font-size:12.5px; color:#1d4ed8; font-weight:600; margin-top:2px;">${sw.version ? esc(sw.version) : 'Última versão do software'}</div>
+              <small>Por ${esc(curto(sw.updatedBy || 'Leandro'))} • ${esc(sw.updatedDate ? formatShortDateBR(sw.updatedDate) : formatDateTime(sw.savedAt))}</small>
+            </button>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    function renderSoftwareView() {
+      populateSoftwareFilters();
+
+      const totalCount = machinesData.length;
+      let updatedCount = 0;
+      machinesData.forEach(m => {
+        const sw = getSoftwareInfo(m.id);
+        if (sw && sw.updated) updatedCount++;
+      });
+      const pendingCount = Math.max(0, totalCount - updatedCount);
+      const pct = totalCount ? Math.round((updatedCount / totalCount) * 100) : 0;
+
+      // Atualiza badge azul no menu lateral
+      document.querySelectorAll('.contador-software').forEach(el => {
+        el.textContent = updatedCount;
+        el.classList.toggle('hidden', updatedCount === 0);
+      });
+
+      const agora = new Date();
+      if (document.getElementById('sw-header-total')) document.getElementById('sw-header-total').textContent = totalCount;
+      if (document.getElementById('sw-header-tecs')) document.getElementById('sw-header-tecs').textContent = new Set(machinesData.map(m => m.tech)).size;
+      if (document.getElementById('sw-stat-total')) document.getElementById('sw-stat-total').textContent = totalCount;
+      if (document.getElementById('sw-stat-updated')) document.getElementById('sw-stat-updated').textContent = updatedCount;
+      if (document.getElementById('sw-stat-pending')) document.getElementById('sw-stat-pending').textContent = pendingCount;
+      if (document.getElementById('sw-stat-pct')) document.getElementById('sw-stat-pct').textContent = `${pct}%`;
+
+      const dataEl = document.getElementById('sw-frota-data');
+      if (dataEl) dataEl.textContent = `Software da frota, ${String(agora.getDate()).padStart(2, '0')}/${String(agora.getMonth() + 1).padStart(2, '0')} às ${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
+
+      const mancheteEl = document.getElementById('sw-frota-manchete');
+      if (mancheteEl) {
+        mancheteEl.innerHTML = updatedCount === 0
+          ? 'Nenhum equipamento <em style="color:var(--sw-azul-dk);">atualizado ainda</em>'
+          : `<em style="color:var(--sw-azul-dk);">${updatedCount}</em> ${updatedCount === 1 ? 'equipamento atualizado' : 'equipamentos atualizados'}`;
+      }
+
+      const subEl = document.getElementById('sw-frota-sub');
+      if (subEl) {
+        subEl.textContent = updatedCount === 0
+          ? `0 de ${totalCount} com última versão do software. Clique em qualquer bolinha para marcar em azul e registrar a versão.`
+          : `${updatedCount} de ${totalCount} (${pct}%) com bolinha azul indicando software atualizado. Toque em qualquer bolinha para editar.`;
+      }
+
+      renderSoftwareTechBreakdown();
+
+      const searchVal = (document.getElementById('sw-search-input')?.value || '').trim().toLowerCase();
+      const techVal = document.getElementById('sw-filter-tech')?.value || 'all';
+      const regionVal = document.getElementById('sw-filter-region')?.value || 'all';
+      const statusSel = document.getElementById('sw-filter-status');
+      const statusVal = statusSel ? statusSel.value : 'all';
+
+      const chipsEl = document.getElementById('sw-status-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML =
+          `<button type="button" class="chip ${statusVal === 'all' ? 'ativo' : ''}" onclick="filtrarSoftwareStatus('all')">Todos <b>${totalCount}</b></button>` +
+          `<button type="button" class="chip ${statusVal === 'UPDATED' ? 'ativo' : ''} ${updatedCount ? '' : 'vazio'}" style="--cor: var(--sw-azul-vivo)" onclick="filtrarSoftwareStatus('UPDATED')"><i></i>Atualizados (azul) <b>${updatedCount}</b></button>` +
+          `<button type="button" class="chip ${statusVal === 'PENDING' ? 'ativo' : ''} ${pendingCount ? '' : 'vazio'}" style="--cor: #94a3b8" onclick="filtrarSoftwareStatus('PENDING')"><i></i>Aguardando atualização <b>${pendingCount}</b></button>`;
+      }
+
+      renderSoftwareUfList(regionVal);
+      renderSoftwareRecentList();
+
+      const grid = document.getElementById('sw-cards-grid');
+      const emptyState = document.getElementById('sw-empty-state');
+      if (!grid) return;
+
+      const filtered = machinesData.filter(m => {
+        const sw = getSoftwareInfo(m.id);
+        const isUpd = !!(sw && sw.updated);
+        if (statusVal === 'UPDATED' && !isUpd) return false;
+        if (statusVal === 'PENDING' && isUpd) return false;
+        if (techVal !== 'all' && m.tech !== techVal) return false;
+        if (regionVal !== 'all' && (m.state || 'SP') !== regionVal) return false;
+        if (searchVal) {
+          const hay = [
+            m.id, m.clientName, m.clientCode, m.equipNumber, m.tech, m.state,
+            sw ? sw.version : '', sw ? sw.notes : '', sw ? sw.updatedBy : ''
+          ].join(' ').toLowerCase();
+          if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+      });
+
+      const ordem = new Map(machinesData.map((m, i) => [m.id, i]));
+      filtered.sort((a, b) => {
+        const swA = getSoftwareInfo(a.id), swB = getSoftwareInfo(b.id);
+        const uA = !!(swA && swA.updated), uB = !!(swB && swB.updated);
+        if (uA !== uB) return uA ? -1 : 1;
+        if (uA && uB) {
+          const cmp = (swB.savedAt || '').localeCompare(swA.savedAt || '');
+          if (cmp !== 0) return cmp;
+        }
+        return ordem.get(a.id) - ordem.get(b.id);
+      });
+
+      const subFila = document.getElementById('sw-fila-sub');
+      if (subFila) {
+        subFila.textContent = `${filtered.length} ${filtered.length === 1 ? 'equipamento exibido' : 'equipamentos exibidos'} • clique em Editar para atualizar as informações`;
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        grid.classList.add('hidden');
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+      }
+
+      if (emptyState) emptyState.classList.add('hidden');
+      grid.classList.remove('hidden');
+
+      grid.innerHTML = filtered.map(m => {
+        const sw = getSoftwareInfo(m.id);
+        const isUpd = !!(sw && sw.updated);
+        const meta = `<span>EQP <b>${esc(m.equipNumber)}</b></span><span>Cód. <b>${esc(m.clientCode)}</b></span><span>${ic('local')}${esc(m.state || 'SP')}</span><span>${ic('pessoa')}${esc(m.tech)}</span>`;
+
+        const badgeHtml = isUpd
+          ? `<span class="selo" style="--bg:#dbeafe; --cor:#1d4ed8;"><i style="width:9px; height:9px; border-radius:50%; background:#2563eb; display:inline-block;"></i>Software atualizado</span>`
+          : `<span class="selo" style="--bg:var(--aco-100); --cor:var(--texto-2);">Aguardando atualização</span>`;
+
+        const versionHtml = (sw && sw.version)
+          ? `<span class="sw-card-version">${ic('software', 'ico--sm')}Versão: ${esc(sw.version)}</span>`
+          : '';
+
+        const notesHtml = (sw && sw.notes)
+          ? `<p class="oc__obs">${esc(sw.notes)}</p>`
+          : (isUpd ? '' : `<p style="margin:8px 0 0; font-size:13px; color:var(--texto-3);">Nenhuma informação de atualização de software registrada.</p>`);
+
+        const whenHtml = isUpd
+          ? `<div class="oc__quando">Atualizado por <b>${esc(sw.updatedBy || 'Leandro')}</b><br>Data: <b>${esc(sw.updatedDate ? formatShortDateBR(sw.updatedDate) : formatDateTime(sw.savedAt))}</b></div>`
+          : `<div class="oc__quando">Clique ao lado ou na bolinha acima para marcar em azul e informar a versão.</div>`;
+
+        return `<article class="oc oc--sw" style="--cor:${isUpd ? '#2563eb' : '#cbd5e1'};">
+          <div class="oc__info">
+            <div class="oc__linha1">
+              <h3 class="oc__cliente">${esc(m.clientName)}</h3>
+              ${badgeHtml}
+              ${versionHtml}
+            </div>
+            <div class="oc__meta">${meta}</div>
+            ${notesHtml}
+          </div>
+          <div class="oc__tempo">
+            ${whenHtml}
+            <div class="oc__acoes">
+              <button type="button" class="btn ${isUpd ? 'btn--claro' : 'btn--azul'} btn--sm" style="flex:1;" onclick="openSoftwareModal('${m.id}')">
+                ${ic('lapis', 'ico--sm')}${isUpd ? 'Editar informações' : 'Marcar atualizado'}
+              </button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function openSoftwareModal(equipId) {
+      const m = machinesData.find(x => x.id === equipId);
+      if (!m) return;
+
+      const sw = getSoftwareInfo(equipId);
+      const isExistingUpdated = !!(sw && sw.updated);
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const defaultAuthor = currentUser ? currentUser.name : 'Leandro';
+
+      document.getElementById('sw-modal-equip-id').value = m.id;
+      document.getElementById('sw-modal-title').textContent = m.clientName;
+      document.getElementById('sw-modal-sub').innerHTML = `<span>EQP <b>${esc(m.equipNumber)}</b></span><span>Cód. <b>${esc(m.clientCode)}</b></span><span>${ic('local')}${esc(m.state || 'SP')}</span><span>${ic('pessoa')}${esc(m.tech)}</span>`;
+
+      const chk = document.getElementById('sw-modal-updated');
+      // Ao clicar em uma máquina pendente, já pré-marca como atualizada (bolinha azul) para agilizar o lançamento
+      chk.checked = sw ? !!sw.updated : true;
+
+      const verInput = document.getElementById('sw-modal-version');
+      const dateInput = document.getElementById('sw-modal-date');
+      const authorInput = document.getElementById('sw-modal-author');
+      const notesInput = document.getElementById('sw-modal-notes');
+
+      verInput.value = sw && sw.version ? sw.version : '';
+      dateInput.value = sw && sw.updatedDate ? sw.updatedDate : todayIso;
+      authorInput.value = sw && sw.updatedBy ? sw.updatedBy : defaultAuthor;
+      notesInput.value = sw && sw.notes ? sw.notes : '';
+
+      const lastVer = localStorage.getItem('fleet_v9_last_software_version') || '';
+      const quickWrap = document.getElementById('sw-quick-version-wrap');
+      const quickBtn = document.getElementById('sw-quick-version-btn');
+      if (quickWrap && quickBtn) {
+        if (lastVer && verInput.value !== lastVer) {
+          quickBtn.textContent = `Usar última versão informada: ${lastVer}`;
+          quickWrap.classList.remove('hidden');
+        } else {
+          quickWrap.classList.add('hidden');
+        }
+      }
+
+      const lastSavedEl = document.getElementById('sw-modal-last-saved');
+      if (lastSavedEl) {
+        if (sw && sw.savedAt) {
+          lastSavedEl.innerHTML = `<span>Último salvamento em <b>${formatDateTime(sw.savedAt)}</b> por <b>${esc(sw.updatedBy || 'Sistema')}</b></span>`;
+          lastSavedEl.classList.remove('hidden');
+        } else {
+          lastSavedEl.classList.add('hidden');
+        }
+      }
+
+      const clearBtn = document.getElementById('sw-btn-clear');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !isExistingUpdated);
+
+      syncSoftwareToggleUI();
+      document.getElementById('modal-software-update').classList.remove('hidden');
+      setTimeout(() => { verInput.focus(); }, 60);
+    }
+
+    function syncSoftwareToggleUI() {
+      const chk = document.getElementById('sw-modal-updated');
+      const card = document.getElementById('sw-toggle-card');
+      const badge = document.getElementById('sw-modal-status-badge');
+      const title = document.getElementById('sw-toggle-title');
+      if (!chk) return;
+      const on = chk.checked;
+      if (card) card.classList.toggle('ativo', on);
+      if (title) {
+        title.textContent = on
+          ? 'Atualizada com a última versão (bolinha azul ativada)'
+          : 'Aguardando atualização (bolinha sem marcação azul)';
+      }
+      if (badge) {
+        if (on) {
+          badge.style = '--bg:#dbeafe; --cor:#1d4ed8;';
+          badge.innerHTML = '<i style="width:9px; height:9px; border-radius:50%; background:#2563eb; display:inline-block;"></i>Bolinha azul • Atualizada';
+        } else {
+          badge.style = '--bg:var(--aco-100); --cor:var(--texto-2);';
+          badge.innerHTML = 'Aguardando atualização';
+        }
+      }
+    }
+
+    function aplicarUltimaVersaoSoftware() {
+      const lastVer = localStorage.getItem('fleet_v9_last_software_version') || '';
+      const verInput = document.getElementById('sw-modal-version');
+      if (verInput && lastVer) {
+        verInput.value = lastVer;
+        const quickWrap = document.getElementById('sw-quick-version-wrap');
+        if (quickWrap) quickWrap.classList.add('hidden');
+      }
+    }
+
+    function closeSoftwareModal() {
+      const modal = document.getElementById('modal-software-update');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function handleSaveSoftwareUpdate(e) {
+      e.preventDefault();
+      const equipId = document.getElementById('sw-modal-equip-id').value;
+      const m = machinesData.find(x => x.id === equipId);
+      if (!m) return;
+
+      const updated = !!document.getElementById('sw-modal-updated').checked;
+      const version = document.getElementById('sw-modal-version').value.trim();
+      const updatedDate = document.getElementById('sw-modal-date').value || new Date().toISOString().slice(0, 10);
+      const updatedBy = document.getElementById('sw-modal-author').value.trim() || (currentUser ? currentUser.name : 'Leandro');
+      const notes = document.getElementById('sw-modal-notes').value.trim();
+      const savedAt = new Date().toISOString();
+
+      if (version) {
+        localStorage.setItem('fleet_v9_last_software_version', version);
+      }
+
+      const record = {
+        updated,
+        version,
+        updatedDate,
+        updatedBy,
+        notes,
+        savedAt
+      };
+
+      softwareUpdatesData[equipId] = record;
+      saveSoftwareLocalCache();
+
+      addHistoryLog({
+        action: 'ATUALIZACAO_SOFTWARE',
+        author: updatedBy,
+        equipId: m.id,
+        clientName: m.clientName,
+        clientCode: m.clientCode,
+        equipNumber: m.equipNumber,
+        details: updated
+          ? `🔵 SOFTWARE ATUALIZADO: EQP ${m.equipNumber} (${m.clientName}) marcado em azul${version ? ' — Versão: ' + version : ''}${notes ? ' — Obs: ' + notes : ''}.`
+          : `⚪ SOFTWARE PENDENTE: EQP ${m.equipNumber} (${m.clientName}) salvo como aguardando atualização${notes ? ' — Obs: ' + notes : ''}.`
+      });
+
+      const btnSave = document.getElementById('sw-btn-save');
+      if (btnSave) btnSave.disabled = true;
+      try {
+        await pushCloudData({ softwareChanges: { [equipId]: record } });
+      } finally {
+        if (btnSave) btnSave.disabled = false;
+      }
+
+      closeSoftwareModal();
+      renderSoftwareView();
+      renderHistoryView();
+      showRealtimeToast(updated
+        ? `EQP ${m.equipNumber} (${m.clientName}) marcado em azul e sincronizado!`
+        : `Informações de software do EQP ${m.equipNumber} salvas na nuvem!`);
+    }
+
+    async function clearSoftwareUpdateForCurrent() {
+      const equipId = document.getElementById('sw-modal-equip-id').value;
+      const m = machinesData.find(x => x.id === equipId);
+      if (!m) return;
+      if (!confirm(`Remover a marcação azul de atualização de software do equipamento ${m.clientName} (EQP ${m.equipNumber})?`)) return;
+
+      const authorName = currentUser ? currentUser.name : 'Leandro';
+      delete softwareUpdatesData[equipId];
+      saveSoftwareLocalCache();
+
+      addHistoryLog({
+        action: 'ATUALIZACAO_SOFTWARE',
+        author: authorName,
+        equipId: m.id,
+        clientName: m.clientName,
+        clientCode: m.clientCode,
+        equipNumber: m.equipNumber,
+        details: `⚪ MARCAÇÃO AZUL REMOVIDA: EQP ${m.equipNumber} (${m.clientName}) retornou para aguardando atualização de software.`
+      });
+
+      await pushCloudData({ softwareChanges: { [equipId]: null } });
+      closeSoftwareModal();
+      renderSoftwareView();
+      renderHistoryView();
+      showRealtimeToast(`Marcação azul removida de EQP ${m.equipNumber}.`);
+    }
+
+    function setupSoftwareMatrixTooltip() {
+      const container = document.getElementById('sw-tech-breakdown-list');
+      const tip = document.getElementById('sw-matrix-tooltip');
+      if (!container || !tip) return;
+
+      container.addEventListener('mouseover', (e) => {
+        const btn = e.target.closest('button.pt');
+        if (!btn) return;
+        const client = btn.getAttribute('data-client') || '';
+        const eqp = btn.getAttribute('data-eqp') || '';
+        const isUpd = btn.getAttribute('data-updated') === '1';
+        const ver = btn.getAttribute('data-version') || '';
+        const notes = btn.getAttribute('data-notes') || '';
+        const author = btn.getAttribute('data-author') || '';
+        const dt = btn.getAttribute('data-date') || '';
+
+        if (isUpd) {
+          tip.innerHTML = `
+            <b>${esc(client)}</b>
+            <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:4px;">EQP ${esc(eqp)}</div>
+            <div class="alerta-tag" style="background:rgba(59,130,246,.22); color:#93c5fd; border:1px solid #60a5fa;">
+              ● Software Atualizado${ver ? ' • ' + esc(ver) : ''}
+            </div>
+            ${(author || dt) ? `<div style="font-size:11px; color:#bfdbfe; margin-top:2px;">${author ? 'Por ' + esc(author) : ''}${author && dt ? ' em ' : ''}${esc(dt)}</div>` : ''}
+            ${notes ? `<div class="relato-txt"><b>Info:</b> ${esc(notes)}</div>` : ''}
+            <div style="font-size:10.5px; color:#94a3b8; margin-top:5px;">Clique para editar informações</div>
+          `;
+        } else {
+          tip.innerHTML = `
+            <b>${esc(client)}</b>
+            <div style="color:#cbd5e1; font-size:11.5px; font-weight:600;">EQP ${esc(eqp)} • Aguardando atualização</div>
+            <div style="font-size:10.5px; color:#93c5fd; margin-top:4px;">Clique para marcar em azul e registrar versão</div>
+          `;
+        }
+        tip.classList.remove('hidden');
+        updatePos(e);
+      });
+
+      container.addEventListener('mousemove', (e) => {
+        if (!tip.classList.contains('hidden')) updatePos(e);
+      });
+
+      container.addEventListener('mouseout', (e) => {
+        const btn = e.target.closest('button.pt');
+        if (btn) tip.classList.add('hidden');
+      });
+
+      function updatePos(e) {
+        tip.style.left = `${e.clientX}px`;
+        tip.style.top = `${e.clientY}px`;
+      }
+    }
+
+    function exportSoftwareCSV() {
+      const headers = ['EQP', 'Cliente', 'Codigo', 'UF', 'Tecnico', 'Status_Software', 'Versao', 'Data_Atualizacao', 'Responsavel', 'Observacoes'];
+      const rows = machinesData.map(m => {
+        const sw = getSoftwareInfo(m.id);
+        const isUpd = !!(sw && sw.updated);
+        return [
+          m.equipNumber,
+          `"${(m.clientName || '').replace(/"/g, '""')}"`,
+          m.clientCode,
+          m.state || 'SP',
+          `"${(m.tech || '').replace(/"/g, '""')}"`,
+          isUpd ? 'ATUALIZADO' : 'PENDENTE',
+          `"${((sw && sw.version) || '').replace(/"/g, '""')}"`,
+          (sw && sw.updatedDate) || '',
+          `"${((sw && sw.updatedBy) || '').replace(/"/g, '""')}"`,
+          `"${((sw && sw.notes) || '').replace(/"/g, '""')}"`
+        ];
+      });
+      const csv = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `atualizacao_software_frota_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // =========================================================================
     // INICIALIZAÇÃO DO SISTEMA
     // =========================================================================
 
@@ -3612,6 +4592,14 @@ select:disabled { opacity: .75; cursor: not-allowed; }
         historyLogs = [...INITIAL_HISTORY];
       }
 
+      const storedSw = localStorage.getItem('fleet_v9_software_updates');
+      if (storedSw) {
+        try {
+          const parsedSw = JSON.parse(storedSw);
+          if (parsedSw && typeof parsedSw === 'object' && !Array.isArray(parsedSw)) softwareUpdatesData = parsedSw;
+        } catch(e) { softwareUpdatesData = {}; }
+      }
+
       populateClientFilterOptions();
       renderTechBreakdown();
       renderControllerView();
@@ -3621,7 +4609,9 @@ select:disabled { opacity: .75; cursor: not-allowed; }
       renderHistoryView();
       populateMachineTechFilter();
       renderMachinesCatalogView();
+      renderSoftwareView();
       setupMatrixTooltip();
+      setupSoftwareMatrixTooltip();
 
       await fetchCloudData();
     }
