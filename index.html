@@ -18,6 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
   <style>
 
 :root {
@@ -666,6 +667,230 @@ button.pt--sw-ok:hover {
 .oc--sw { grid-template-columns: minmax(0, 1fr) 250px; }
 @media (max-width: 860px) { .oc--sw { grid-template-columns: minmax(0, 1fr); } }
 
+/* ---------- Aba Atendimentos Mensais ---------- */
+:root {
+  --mt-verde: #16a34a;      --mt-verde-bg: #dcfce7;      --mt-verde-dk: #4ade80;
+  --mt-azul: #2563eb;       --mt-azul-bg: #dbeafe;       --mt-azul-dk: #60a5fa;
+  --mt-laranja: #ea580c;    --mt-laranja-bg: #ffedd5;    --mt-laranja-dk: #fb923c;
+  --mt-vermelho: #dc2626;   --mt-vermelho-bg: #fee2e2;   --mt-vermelho-dk: #f87171;
+  --mt-outros: #7c3aed;     --mt-outros-bg: #ede9fe;     --mt-outros-dk: #c4b5fd;
+}
+.contador--verde { background: #22c55e; color: #052e16; }
+.numeros--5 { grid-template-columns: repeat(5, auto); }
+.numeros--5 .numero { min-width: 96px; padding: 12px 14px; }
+.numero--verde b { color: var(--mt-verde-dk); }
+.numero--laranja b { color: var(--mt-laranja-dk); }
+@media (max-width: 1120px) {
+  .numeros--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .numeros--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .numeros--5 .numero:last-child { grid-column: 1 / -1; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+}
+.pt--mt-verde, .pt--mt-azul, .pt--mt-laranja, .pt--mt-vermelho, .pt--mt-outros {
+  border-radius: 50%;
+  transform: scale(1.18);
+}
+.pt--mt-verde { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .22), 0 0 12px rgba(34, 197, 94, .75); }
+.pt--mt-azul { background: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, .24), 0 0 12px rgba(59, 130, 246, .8); }
+.pt--mt-laranja { background: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, .24), 0 0 12px rgba(249, 115, 22, .8); }
+.pt--mt-vermelho { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, .28), 0 0 14px rgba(239, 68, 68, .85); }
+.pt--mt-outros { background: #a78bfa; box-shadow: 0 0 0 3px rgba(167, 139, 250, .22), 0 0 10px rgba(167, 139, 250, .7); }
+button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover, button.pt--mt-vermelho:hover, button.pt--mt-outros:hover {
+  transform: scale(1.55);
+}
+.mt-badge-pct {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, .18);
+  color: #86efac;
+  font-weight: 700;
+  font-size: 12px;
+}
+.mt-badge-pct--zero { background: rgba(255,255,255,.08); color: #9fbfab; }
+.mt-badge-pct--alerta { background: rgba(248, 113, 113, .22); color: #fca5a5; }
+.mt-upload-card {
+  background: #fff;
+  border-radius: var(--raio-card);
+  padding: 16px 18px;
+  box-shadow: var(--sombra-1);
+  display: grid;
+  gap: 12px;
+}
+.mt-upload-zone {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 18px;
+  border: 2px dashed var(--aco-300);
+  border-radius: 16px;
+  background: var(--aco-50);
+  cursor: pointer;
+  transition: all .18s ease;
+}
+.mt-upload-zone:hover, .mt-upload-zone.dragover {
+  border-color: var(--folha);
+  background: #eaf7ee;
+  box-shadow: 0 0 0 4px rgba(46, 158, 91, .12);
+}
+.mt-upload-zone__ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--musgo-700);
+  color: #fff;
+  flex: none;
+}
+.mt-upload-zone__ico .ico { width: 22px; height: 22px; }
+.mt-upload-zone__txt { flex: 1 1 240px; min-width: 0; }
+.mt-upload-zone__txt b { display: block; font-size: 14.5px; color: var(--texto); }
+.mt-upload-zone__txt small { display: block; font-size: 12.5px; color: var(--texto-2); margin-top: 2px; }
+.mt-upload-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--texto-2);
+}
+.mt-upload-meta__info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mt-pill-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--aco-100);
+  color: var(--texto-2);
+  font-weight: 600;
+  font-size: 12px;
+}
+.mt-pill-reclass {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 700;
+}
+.mt-om-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mt-om-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--aco-50);
+  border-left: 3px solid var(--cor, var(--aco-300));
+  font-size: 13px;
+}
+.mt-om-item__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  color: var(--texto);
+}
+.mt-om-item__exp {
+  margin-top: 4px;
+  color: var(--texto-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.mt-pace-bar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.06);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+  font-size: 13px;
+  color: #d5e8dc;
+}
+.mt-pace-track {
+  position: relative;
+  flex: 1 1 160px;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.12);
+  overflow: visible;
+}
+.mt-pace-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e, #86efac);
+  transition: width .3s ease;
+}
+.mt-pace-marker {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2.5px;
+  border-radius: 2px;
+  background: #fde047;
+  box-shadow: 0 0 8px rgba(253, 224, 71, .8);
+}
+.mt-tech-bar-list { display: grid; gap: 6px; }
+.mt-tech-bar {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 68px;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+.mt-tech-bar:hover { background: var(--aco-50); }
+.mt-tech-bar.ativo { background: #e9f5ed; }
+.mt-tech-bar b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-tech-bar > span:last-child { text-align: right; color: var(--texto-2); font-weight: 600; white-space: nowrap; }
+.mt-unmatched-item {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--aco-50);
+  border: 1px solid var(--aco-200);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.mt-unmatched-item b { color: var(--texto); display: block; }
+.mt-unmatched-item small { color: var(--texto-2); display: block; margin-top: 2px; }
+.mt-override-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--aco-200);
+  font-size: 12px;
+  color: var(--texto-2);
+}
+.mt-override-row select {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--aco-200);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
   </style>
 </head>
 <body>
@@ -678,6 +903,16 @@ button.pt--sw-ok:hover {
       <rect x="4" y="4" width="16" height="16" rx="2.5"/>
       <rect x="9" y="9" width="6" height="6" rx="1"/>
       <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 15h3M1 9h3M1 15h3"/>
+    </symbol>
+    <symbol id="i-atendimentos" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="18" rx="2.5"/>
+      <path d="M16 2v4M8 2v4M3 10h18"/>
+      <path d="m9 16 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <path d="m17 8-5-5-5 5"/>
+      <path d="M12 3v12"/>
     </symbol>
   </svg>
 
@@ -696,6 +931,7 @@ button.pt--sw-ok:hover {
       <div class="marca"><div class="marca__selo"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 5a11 11 0 1 1-9.5 5.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M4.6 5.4 6.5 10.5l5.1-1.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 22.5c-3.6-.4-5.6-3.4-4.6-7.4 3.9-.6 7.6-.2 9.6-3.3 1.3 5.3-.7 11-5 10.7Z" fill="#d7f5c5"/><path d="M13 21c1.6-2.6 3.6-4.3 6-5.6" stroke="#1c6b3f" stroke-width="1.4" stroke-linecap="round"/></svg></div><div class="marca__nome">Gestão de Equipamentos<small>Brasil</small></div></div>
       <nav class="nav">
         <button id="btn-view-controller" data-view="controller" class="ativo" onclick="switchView('controller')" title="Painel"><svg class="ico" aria-hidden="true"><use href="#i-painel"/></svg><span>Painel</span><em class="contador contador-pendencias">0</em><i class="contador-ponto contador-pendencias-ponto"></i></button>
+        <button id="btn-view-monthly" data-view="monthly" onclick="switchView('monthly')" title="Atendimentos Mensais"><svg class="ico" aria-hidden="true"><use href="#i-atendimentos"/></svg><span>Atendimentos Mensais</span><em class="contador contador--verde contador-mensal hidden">0%</em></button>
         <button id="btn-view-mobile" data-view="mobile" onclick="switchView('mobile')" title="Campo"><svg class="ico" aria-hidden="true"><use href="#i-celular"/></svg><span>Campo</span></button>
         <button id="btn-view-email" data-view="email" onclick="switchView('email')" title="Alertas"><svg class="ico" aria-hidden="true"><use href="#i-email"/></svg><span>Alertas</span></button>
         <button id="btn-view-history" data-view="history" onclick="switchView('history')" title="Histórico"><svg class="ico" aria-hidden="true"><use href="#i-historico"/></svg><span>Histórico</span></button>
@@ -928,6 +1164,7 @@ button.pt--sw-ok:hover {
                 <option value="EXCLUSAO">Exclusão de ocorrência</option>
                 <option value="BAIXA">Baixa / problema resolvido</option>
                 <option value="ATUALIZACAO_SOFTWARE">Atualização de software</option>
+                <option value="IMPORTACAO_OM">Importação de OMs</option>
                 <option value="GESTAO_USUARIO">Gestão de usuário</option>
               </select></label>
             <label class="seletor" style="--pad: 62px"><small>Conta</small>
@@ -1101,6 +1338,142 @@ button.pt--sw-ok:hover {
           <div class="coluna coluna--lado">
             <section class="cartao"><h3>Atualizados por estado</h3><div class="uf" id="sw-uf-list"></div><p class="uf__nota" id="sw-uf-nota"></p></section>
             <section class="cartao"><h3>Últimas atualizações de software</h3><ul class="mov" id="sw-recent-list"></ul></section>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== ATENDIMENTOS MENSAIS (OMs PREVENTIVAS E CORRETIVAS) ===================== -->
+      <section id="view-monthly" class="vista hidden">
+        <div class="topo">
+          <div>
+            <h1>Atendimentos Mensais</h1>
+            <p>Controle mensal de OMs encerradas: <span id="mt-header-total">144</span> equipamentos, <span id="mt-header-tecs">7</span> técnicos. Acompanhe preventivas, corretivas e unidades pendentes no mês.</p>
+          </div>
+          <div class="topo__acoes">
+            <label class="seletor" style="--pad: 52px"><small>Mês</small>
+              <select id="mt-month-select" onchange="onMonthlyMonthChange()" aria-label="Selecionar mês de referência">
+                <option value="2026-12">Dezembro/2026</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn--primario" onclick="document.getElementById('mt-file-input').click()"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Importar planilha</button>
+            <button type="button" class="btn btn--claro" onclick="exportMonthlyCSV()"><svg class="ico" aria-hidden="true"><use href="#i-baixar"/></svg>Exportar CSV</button>
+          </div>
+        </div>
+
+        <section class="frota" aria-label="Mapa mensal de atendimentos da frota">
+          <div class="frota__cabeca">
+            <div>
+              <p class="frota__rotulo" id="mt-frota-data">Atendimentos em Dezembro/2026</p>
+              <h2 class="frota__manchete" id="mt-frota-manchete"><em>0</em> unidades com preventiva</h2>
+              <p class="frota__sub" id="mt-frota-sub">Cada bolinha representa um equipamento. Passe o mouse para ver as OMs encerradas ou clique para abrir o detalhe.</p>
+            </div>
+            <div class="numeros numeros--5">
+              <div class="numero numero--verde"><b id="mt-stat-prev">0</b><span>só preventiva</span></div>
+              <div class="numero numero--azul"><b id="mt-stat-both">0</b><span>prev. + corretiva</span></div>
+              <div class="numero numero--laranja"><b id="mt-stat-corr">0</b><span>só corretiva</span></div>
+              <div class="numero numero--critico"><b id="mt-stat-none">0</b><span id="mt-stat-none-lbl">sem visita</span></div>
+              <div class="numero numero--ok"><b id="mt-stat-pct">0%</b><span>meta preventiva</span></div>
+            </div>
+          </div>
+
+          <div class="mt-pace-bar" id="mt-pace-bar">
+            <span id="mt-pace-text">Ritmo do mês: carregando...</span>
+            <div class="mt-pace-track" aria-hidden="true">
+              <div id="mt-pace-fill" class="mt-pace-fill" style="width:0%"></div>
+              <div id="mt-pace-marker" class="mt-pace-marker" style="left:0%" title="Ritmo esperado conforme dia do mês"></div>
+            </div>
+            <span id="mt-pace-badge" style="font-weight:700; color:#fff;"></span>
+          </div>
+
+          <div id="mt-tech-breakdown-list" class="tecnicos"></div>
+
+          <div class="legenda" id="mt-frota-legenda">
+            <span style="--cor: #4ade80"><i style="background:#22c55e; box-shadow:0 0 8px #22c55e;"></i>Apenas Preventiva</span>
+            <span style="--cor: #60a5fa"><i style="background:#3b82f6; box-shadow:0 0 8px #3b82f6;"></i>Preventiva + Corretiva</span>
+            <span style="--cor: #fb923c"><i style="background:#f97316; box-shadow:0 0 8px #f97316;"></i>Apenas Corretiva (falta preventiva)</span>
+            <span style="--cor: #f87171"><i style="background:#ef4444; box-shadow:0 0 8px #ef4444;"></i>Sem visita nos últimos 10 dias</span>
+            <span class="ok"><i></i>Aguardando visita no prazo</span>
+            <span style="--cor: #c4b5fd"><i style="background:#a78bfa;"></i>Outros (Inst./Desmob.)</span>
+          </div>
+          <div id="mt-matrix-tooltip" class="matrix-tooltip hidden" aria-hidden="true"></div>
+        </section>
+
+        <!-- ÁREA DE UPLOAD DA PLANILHA DE OMs -->
+        <section class="mt-upload-card" aria-label="Importação de planilha de OMs encerradas">
+          <input type="file" id="mt-file-input" class="hidden" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="handleMonthlyFileSelect(event)">
+          <div id="mt-upload-zone" class="mt-upload-zone" role="button" tabindex="0" onclick="document.getElementById('mt-file-input').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('mt-file-input').click();}">
+            <div class="mt-upload-zone__ico"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg></div>
+            <div class="mt-upload-zone__txt">
+              <b>Arraste e solte aqui a planilha de OMs encerradas ou clique para selecionar</b>
+              <small>Aceita arquivos <b>.CSV</b>, <b>.XLSX</b> ou <b>.XLS</b> no formato da Consulta Genérica do ERP (OM, Cód.Cliente, Cliente, Tarefa, Encerrado, Equiptos, Técnico, Explicação). Atualiza automaticamente na nuvem.</small>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;" onclick="event.stopPropagation()">
+              <label class="seletor" style="--pad: 58px; height:38px;"><small>Modo</small>
+                <select id="mt-import-mode" aria-label="Modo de importação" style="font-size:13px;">
+                  <option value="merge">Mesclar / Atualizar OMs</option>
+                  <option value="replace">Substituir mês inteiro</option>
+                </select>
+              </label>
+              <button type="button" class="btn btn--primario btn--sm" onclick="document.getElementById('mt-file-input').click()">Selecionar arquivo</button>
+            </div>
+          </div>
+          <div class="mt-upload-meta">
+            <div class="mt-upload-meta__info" id="mt-import-status-info">
+              <span class="mt-pill-info">Nenhuma planilha carregada neste mês.</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button type="button" id="mt-btn-clear-month" class="btn btn--perigo btn--sm so-master-acao" onclick="clearCurrentMonthOms()" title="Limpar OMs importadas deste mês">Limpar mês</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="grade-painel">
+          <div class="coluna">
+            <section class="filtros" aria-label="Filtros de atendimentos mensais">
+              <div class="filtros__linha">
+                <label class="busca"><svg class="ico" aria-hidden="true"><use href="#i-busca"/></svg><input type="text" id="mt-search-input" placeholder="Buscar por cliente, código, EQP, número da OM ou explicação" oninput="renderMonthlyView()" aria-label="Buscar em atendimentos mensais"></label>
+                <label class="chave" title="Identifica corretivas reais pela Explicação mesmo quando a OM foi aberta como Plano Preventiva no ERP">
+                  <input type="checkbox" id="mt-toggle-smart" checked onchange="renderMonthlyView()"><span class="chave__trilho"></span>Classificação inteligente
+                </label>
+                <label class="chave" style="background:#fef2f2; color:#b91c1c;" title="Ativa manualmente o alerta vermelho dos últimos 10 dias do mês para visualização imediata">
+                  <input type="checkbox" id="mt-toggle-sim-10d" onchange="renderMonthlyView()"><span class="chave__trilho"></span>Simular últimos 10 dias
+                </label>
+              </div>
+              <div class="filtros__linha filtros__linha--sel">
+                <label class="seletor" style="--pad: 74px"><small>Técnico</small>
+                  <select id="mt-filter-tech" onchange="renderMonthlyView()" aria-label="Filtrar atendimentos por técnico">
+                    <option value="all">Todos</option>
+                  </select></label>
+                <label class="seletor" style="--pad: 66px"><small>Estado</small>
+                  <select id="mt-filter-region" onchange="renderMonthlyView()" aria-label="Filtrar atendimentos por estado">
+                    <option value="all">Todos</option>
+                  </select></label>
+                <select id="mt-filter-status" class="hidden" onchange="renderMonthlyView()" aria-hidden="true">
+                  <option value="all">Todos</option>
+                  <option value="PREVENTIVA">Apenas Preventiva</option>
+                  <option value="PREV_CORR">Preventiva + Corretiva</option>
+                  <option value="CORRETIVA">Apenas Corretiva</option>
+                  <option value="SEM_VISITA">Sem visita</option>
+                  <option value="OUTROS">Outros (Inst./Desmob.)</option>
+                </select>
+              </div>
+              <div class="chips" id="mt-status-chips"></div>
+            </section>
+
+            <div class="secao-cabeca"><h2>Unidades e OMs do mês</h2><p id="mt-fila-sub">clique em qualquer unidade ou bolinha acima para ver as OMs detalhadas</p></div>
+            <div id="mt-cards-grid" class="fila"></div>
+            <div id="mt-empty-state" class="vazio-estado hidden">
+              <div class="vazio-estado__ico"><svg class="ico" aria-hidden="true"><use href="#i-atendimentos"/></svg></div>
+              <h3>Nenhuma unidade encontrada</h3>
+              <p>Nenhum equipamento corresponde aos filtros escolhidos neste mês.</p>
+              <button type="button" class="btn btn--primario" onclick="limparFiltrosMensais()">Limpar filtros</button>
+            </div>
+          </div>
+
+          <div class="coluna coluna--lado">
+            <section class="cartao"><h3>Cobertura preventiva por técnico</h3><div class="mt-tech-bar-list" id="mt-tech-bars"></div><p class="uf__nota" id="mt-tech-nota"></p></section>
+            <section class="cartao"><h3>Cobertura por estado</h3><div class="uf" id="mt-uf-list"></div><p class="uf__nota" id="mt-uf-nota"></p></section>
+            <section class="cartao" id="mt-unmatched-card"><h3>OMs fora do catálogo / fábrica <span id="mt-unmatched-count" style="margin-left:auto; font-size:12px; color:var(--texto-3); font-weight:600;">0</span></h3><div id="mt-unmatched-list" style="display:grid; gap:8px;"></div></section>
           </div>
         </div>
       </section>
@@ -1407,10 +1780,35 @@ button.pt--sw-ok:hover {
     </aside>
   </div>
 
+  <!-- GAVETA: DETALHE DE ATENDIMENTOS MENSAIS DA UNIDADE -->
+  <div id="modal-monthly-detail" class="hidden">
+    <div class="veu" onclick="closeMonthlyModal()"></div>
+    <aside class="gaveta" role="dialog" aria-modal="true" aria-labelledby="mt-modal-title">
+      <div class="gaveta__cabeca">
+        <div class="gaveta__topo">
+          <div style="min-width:0">
+            <h2 id="mt-modal-title">Cliente</h2>
+            <div class="oc__meta" id="mt-modal-sub"></div>
+          </div>
+          <button type="button" class="icone-btn" onclick="closeMonthlyModal()" title="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="gaveta__selos">
+          <span id="mt-modal-status-badge" class="selo">--</span>
+          <span id="mt-modal-month-badge" class="selo" style="--bg:var(--aco-100); --cor:var(--texto-2);">--</span>
+        </div>
+      </div>
+      <div class="gaveta__corpo" id="mt-modal-body"></div>
+      <div class="gaveta__pe">
+        <button type="button" class="btn btn--claro" onclick="closeMonthlyModal()" style="flex:1;">Fechar</button>
+      </div>
+    </aside>
+  </div>
+
 
   
-  <nav class="barra-inferior" style="--n: 6" aria-label="Navegação móvel">
+  <nav class="barra-inferior" style="--n: 7" aria-label="Navegação móvel">
     <button data-view="controller" class="ativo" onclick="switchView('controller')"><svg class="ico" aria-hidden="true"><use href="#i-painel"/></svg><span>Painel</span><em class="contador contador-pendencias">0</em></button>
+    <button data-view="monthly" onclick="switchView('monthly')"><svg class="ico" aria-hidden="true"><use href="#i-atendimentos"/></svg><span>Mensal</span></button>
     <button data-view="mobile" onclick="switchView('mobile')"><svg class="ico" aria-hidden="true"><use href="#i-celular"/></svg><span>Campo</span></button>
     <button data-view="software" onclick="switchView('software')"><svg class="ico" aria-hidden="true"><use href="#i-software"/></svg><span>Software</span></button>
     <button data-view="machines" onclick="switchView('machines')"><svg class="ico" aria-hidden="true"><use href="#i-maquinas"/></svg><span>Máquinas</span></button>
@@ -1855,6 +2253,20 @@ button.pt--sw-ok:hover {
       return JSON.stringify([!!sw.updated, sw.version || '', sw.notes || '', sw.updatedBy || '', sw.updatedDate || '', sw.savedAt || '']);
     }
 
+    let monthlyOmsData = {};
+    let cloudMonthlySnapshot = {};
+    let currentMonthlyKey = '2026-12';
+
+    function saveMonthlyLocalCache() {
+      localStorage.setItem('fleet_v9_monthly_oms', JSON.stringify(monthlyOmsData));
+    }
+
+    function monthlyFingerprint(entry) {
+      if (!entry) return '';
+      const count = Array.isArray(entry.records) ? entry.records.length : 0;
+      return JSON.stringify([entry.updatedAt || '', entry.fileName || '', count]);
+    }
+
     // =========================================================================
     // SINCRONIZAÇÃO EM NUVEM (NETLIFY BLOBS)
     // =========================================================================
@@ -1949,6 +2361,41 @@ button.pt--sw-ok:hover {
         }
       }
 
+      // Atendimentos Mensais (OMs importadas por mês)
+      if (store.monthlyOms && typeof store.monthlyOms === 'object' && !Array.isArray(store.monthlyOms)) {
+        const nextMtSnapshot = {};
+        let mtChanged = false;
+        const mergedMt = { ...monthlyOmsData };
+
+        Object.entries(store.monthlyOms).forEach(([mKey, cloudEntry]) => {
+          if (!mKey || !cloudEntry) return;
+          nextMtSnapshot[mKey] = monthlyFingerprint(cloudEntry);
+          const localEntry = mergedMt[mKey];
+          if (!localEntry || !localEntry.updatedAt || (cloudEntry.updatedAt && cloudEntry.updatedAt >= localEntry.updatedAt)) {
+            if (monthlyFingerprint(localEntry) !== monthlyFingerprint(cloudEntry)) {
+              mergedMt[mKey] = { ...cloudEntry };
+              mtChanged = true;
+            }
+          }
+        });
+
+        Object.keys(cloudMonthlySnapshot).forEach(oldKey => {
+          if (!Object.prototype.hasOwnProperty.call(store.monthlyOms, oldKey)) {
+            if (mergedMt[oldKey]) {
+              delete mergedMt[oldKey];
+              mtChanged = true;
+            }
+          }
+        });
+
+        cloudMonthlySnapshot = nextMtSnapshot;
+        if (mtChanged) {
+          monthlyOmsData = mergedMt;
+          saveMonthlyLocalCache();
+          if (typeof renderMonthlyView === 'function') renderMonthlyView();
+        }
+      }
+
       // Ocorrências
       const newDataset = generateDataset();
       const newSnapshot = {};
@@ -1989,6 +2436,7 @@ button.pt--sw-ok:hover {
         renderControllerView();
         renderMachinesCatalogView();
         renderSoftwareView();
+        if (typeof renderMonthlyView === 'function') renderMonthlyView();
         renderEmailPreview();
         renderTechBreakdown();
         populateClientFilterOptions();
@@ -2064,6 +2512,20 @@ button.pt--sw-ok:hover {
         });
       }
 
+      // Detecta alterações locais pendentes em monthlyOmsData
+      const monthlyOmsChanges = {};
+      Object.entries(monthlyOmsData).forEach(([mKey, entry]) => {
+        if (!entry) return;
+        if (monthlyFingerprint(entry) !== (cloudMonthlySnapshot[mKey] || '')) {
+          monthlyOmsChanges[mKey] = { ...entry };
+        }
+      });
+      if (opts.monthlyOmsChanges && typeof opts.monthlyOmsChanges === 'object') {
+        Object.entries(opts.monthlyOmsChanges).forEach(([mKey, entry]) => {
+          monthlyOmsChanges[mKey] = entry === null ? null : { ...entry };
+        });
+      }
+
       const payload = { 
         data: { 
           changes, 
@@ -2080,6 +2542,7 @@ button.pt--sw-ok:hover {
         } 
       };
       if (Object.keys(softwareChanges).length > 0) payload.data.softwareChanges = softwareChanges;
+      if (Object.keys(monthlyOmsChanges).length > 0) payload.data.monthlyOmsChanges = monthlyOmsChanges;
       if (cloudUsersJson !== null && usersJson !== cloudUsersJson) payload.data.users = usersData;
 
       syncInFlight = true;
@@ -2103,6 +2566,12 @@ button.pt--sw-ok:hover {
             Object.entries(payload.data.softwareChanges).forEach(([eqId, sw]) => {
               if (sw === null) delete cloudSoftwareSnapshot[eqId];
               else cloudSoftwareSnapshot[eqId] = swFingerprint(sw);
+            });
+          }
+          if (payload.data.monthlyOmsChanges) {
+            Object.entries(payload.data.monthlyOmsChanges).forEach(([mKey, entry]) => {
+              if (entry === null) delete cloudMonthlySnapshot[mKey];
+              else cloudMonthlySnapshot[mKey] = monthlyFingerprint(entry);
             });
           }
           if (payload.data.users) cloudUsersJson = usersJson;
@@ -2339,6 +2808,7 @@ button.pt--sw-ok:hover {
       document.getElementById('view-users').classList.add('hidden');
       if (document.getElementById('view-machines')) document.getElementById('view-machines').classList.add('hidden');
       if (document.getElementById('view-software')) document.getElementById('view-software').classList.add('hidden');
+      if (document.getElementById('view-monthly')) document.getElementById('view-monthly').classList.add('hidden');
 
       // Update sidebar nav buttons
       document.querySelectorAll('.nav button').forEach(b => {
@@ -2351,13 +2821,16 @@ button.pt--sw-ok:hover {
       });
 
       // Update mobile header title
-      const titulos = { controller: 'Painel', mobile: 'Campo', email: 'Alertas', history: 'Histórico', machines: 'Máquinas', software: 'Software', users: 'Usuários' };
+      const titulos = { controller: 'Painel', monthly: 'Atendimentos Mensais', mobile: 'Campo', email: 'Alertas', history: 'Histórico', machines: 'Máquinas', software: 'Software', users: 'Usuários' };
       const tituloEl = document.getElementById('topo-celular-titulo');
       if (tituloEl) tituloEl.textContent = titulos[viewName] || 'Painel';
 
       if (viewName === 'controller') {
         document.getElementById('view-controller').classList.remove('hidden');
         renderControllerView();
+      } else if (viewName === 'monthly') {
+        document.getElementById('view-monthly').classList.remove('hidden');
+        renderMonthlyView();
       } else if (viewName === 'mobile') {
         document.getElementById('view-mobile').classList.remove('hidden');
         onMobileTechChange();
@@ -4577,6 +5050,1046 @@ button.pt--sw-ok:hover {
       document.body.removeChild(link);
     }
 
+
+    // =========================================================================
+    // ABA DE ATENDIMENTOS MENSAIS (OMs PREVENTIVAS E CORRETIVAS)
+    // =========================================================================
+
+    const INITIAL_MONTHLY_OMS_2026_12 = {
+      monthKey: '2026-12',
+      fileName: 'OMs_Dezembro_2026_Inicial.csv',
+      updatedAt: '2026-12-08T09:30:00.000Z',
+      updatedBy: 'Importação Inicial (Dez/2026)',
+      records: [{"om":"3732","solicitante":"ANDERSON ROBSON SILVEIRA","clientCode":"403","clientName":"JOHN DEERE BRASIL LTDA","solicitado":"01/12/2026","autorizado":"S - 01/12/2026","programado":"01/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"02/12/2026","equipto":"41.1","tecnico":"ANDERSON ROBSON SILVEIRA","explicacao":"Preventiva. Levantamento de situação operacional do equipamento."},{"om":"3749","solicitante":"ANDERSON ROBSON SILVEIRA","clientCode":"436","clientName":"COOPERATIVA CENTRAL AURORA ALIMENTOS","solicitado":"03/12/2026","autorizado":"S - 03/12/2026","programado":"03/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"172.1","tecnico":"ANDERSON ROBSON SILVEIRA","explicacao":"Preventiva. Levantamento de situação operacional do equipamento."},{"om":"3758","solicitante":"ANDERSON ROBSON SILVEIRA","clientCode":"345","clientName":"YAZAKI DO BRASIL LTDA","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"04/12/2026","equipto":"72.1","tecnico":"ANDERSON ROBSON SILVEIRA","explicacao":"Preventiva e levantamento de situação operacional do equipamento."},{"om":"3768","solicitante":"ANDERSON ROBSON SILVEIRA","clientCode":"369","clientName":"CASA AVENIDA COMÉRCIO E IMPORTAÇÃO S.A.","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"04/12/2026","equipto":"110.1","tecnico":"ANDERSON ROBSON SILVEIRA","explicacao":"Preventiva e levantamento de situação operacional do equipamento"},{"om":"3720","solicitante":"ANTONIO CEZAR CAMPELO DA SILAVA","clientCode":"352","clientName":"ACHE LABORATORIOS FARMACEUTICOS S.A.","solicitado":"27/11/2026","autorizado":"S - 27/11/2026","programado":"27/11/2026","tarefa":"","encerrado":"04/12/2026","equipto":"182.1","tecnico":"ANTONIO CEZAR CAMPELO DA SILVA","explicacao":"Cliente estava reclamando que a máquina estava lenta e com o peso muito alto"},{"om":"3724","solicitante":"ANTONIO CEZAR CAMPELO DA SILAVA","clientCode":"344","clientName":"HOTÉIS SALINAS S.A.","solicitado":"28/11/2026","autorizado":"S - 28/11/2026","programado":"28/11/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"187.1","tecnico":"ANTONIO CEZAR CAMPELO DA SILVA","explicacao":"Cliente máquina estralando a corrente"},{"om":"3725","solicitante":"ANTONIO CEZAR CAMPELO DA SILAVA","clientCode":"344","clientName":"HOTÉIS SALINAS S.A.","solicitado":"28/11/2026","autorizado":"S - 28/11/2026","programado":"28/11/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO MANUTENÇÃO CORRETIVA","encerrado":"03/12/2026","equipto":"70.11","tecnico":"ANTONIO CEZAR CAMPELO DA SILVA","explicacao":"Cliente máquina estralando a corrente"},{"om":"3727","solicitante":"ANTONIO CEZAR CAMPELO DA SILAVA","clientCode":"437","clientName":"SOL SALINAS HOTELARIA E SERVIÇOS LTDA","solicitado":"30/11/2026","autorizado":"S - 30/11/2026","programado":"30/11/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"01/12/2026","equipto":"83.11","tecnico":"ANTONIO CEZAR CAMPELO DA SILVA","explicacao":"Cliente reclamando de estralo da corrente"},{"om":"3766","solicitante":"ANTONIO CEZAR CAMPELO DA SILAVA","clientCode":"194","clientName":"WMB SUPERMERCADOS DO BRASIL LTDA.","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"05/12/2026","equipto":"106.25","tecnico":"ANTONIO CEZAR CAMPELO DA SILVA","explicacao":"Manutenção preventiva"},{"om":"3764","solicitante":"BRUNO JESUS MARTINS DE OLIVEIRA","clientCode":"407","clientName":"SESC - ADMINISTRAÇÃO REGIONAL NO ESTADO DA BAHIA","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"07/12/2026","equipto":"9.25","tecnico":"BRUNO JESUS MARTINS DE OLIVEIRA","explicacao":"Preventiva mensal."},{"om":"3782","solicitante":"BRUNO JESUS MARTINS DE OLIVEIRA","clientCode":"445","clientName":"M DIAS BRANCO S.A. INDUSTRIA E COMERCIO DE ALIMENT","solicitado":"07/12/2026","autorizado":"S - 07/12/2026","programado":"07/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"07/12/2026","equipto":"13.25","tecnico":"BRUNO JESUS MARTINS DE OLIVEIRA","explicacao":"Preventiva mensal periódica."},{"om":"3675","solicitante":"CAUE DOS SANTOS AZEVEDO","clientCode":"328","clientName":"PRODUTOS ROCHE QUIMICOS E FARMACEUTICOS S.A.","solicitado":"12/11/2026","autorizado":"S - 12/11/2026","programado":"13/11/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"01/12/2026","equipto":"137.3","tecnico":"CAUE DOS SANTOS AZEVEDO","explicacao":"Cliente reportou d odor"},{"om":"3714","solicitante":"CAUE DOS SANTOS AZEVEDO","clientCode":"42","clientName":"EUROFARMA LABORATORIOS S.A.","solicitado":"25/11/2026","autorizado":"S - 25/11/2026","programado":"25/11/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"01/12/2026","equipto":"6.23","tecnico":"CAUE DOS SANTOS AZEVEDO","explicacao":"Troca de cooler"},{"om":"3739","solicitante":"CAUE DOS SANTOS AZEVEDO","clientCode":"270","clientName":"SOCIEDADE BENEF ISRAELITABRAS HOSP ALBERT EINSTEIN","solicitado":"02/12/2026","autorizado":"S - 02/12/2026","programado":"02/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"139.25","tecnico":"CAUE DOS SANTOS AZEVEDO","explicacao":"Preventiva"},{"om":"3741","solicitante":"CAUE DOS SANTOS AZEVEDO","clientCode":"30","clientName":"WMB SUPERMERCADOS DO BRASIL LTDA","solicitado":"02/12/2026","autorizado":"S - 02/12/2026","programado":"02/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"63.25","tecnico":"CAUE DOS SANTOS AZEVEDO","explicacao":"Preventiva"},{"om":"3742","solicitante":"CAUE DOS SANTOS AZEVEDO","clientCode":"328","clientName":"PRODUTOS ROCHE QUIMICOS E FARMACEUTICOS S.A.","solicitado":"02/12/2026","autorizado":"S - 02/12/2026","programado":"02/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"137.25","tecnico":"CAUE DOS SANTOS AZEVEDO","explicacao":"Preventiva"},{"om":"3753","solicitante":"CAUE DOS SANTOS AZEVEDO","clientCode":"205","clientName":"CARREFOUR COMERCIO E INDUSTRIA LTDA","solicitado":"03/12/2026","autorizado":"S - 03/12/2026","programado":"03/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"38.1","tecnico":"CAUE DOS SANTOS AZEVEDO","explicacao":"Inversor queimado"},{"om":"3759","solicitante":"CAUE DOS SANTOS AZEVEDO","clientCode":"173","clientName":"COMPANHIA BRASILEIRA DE DISTRIBUIÇÃO","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DESMOBILIZAÇÃO DE BIODIGESTOR","encerrado":"04/12/2026","equipto":"120.1","tecnico":"CAUE DOS SANTOS AZEVEDO","explicacao":"Retirada de máquina"},{"om":"3762","solicitante":"CAUE DOS SANTOS AZEVEDO","clientCode":"2","clientName":"CEPAM COMERCIO DE ALIMENTOS LTDA","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"06/12/2026","equipto":"8.25","tecnico":"CAUE DOS SANTOS AZEVEDO","explicacao":"Preventiva"},{"om":"3763","solicitante":"CAUE DOS SANTOS AZEVEDO","clientCode":"29","clientName":"WMB SUPERMERCADOS DO BRASIL LTDA","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"06/12/2026","equipto":"58.25","tecnico":"CAUE DOS SANTOS AZEVEDO","explicacao":"Preventiva"},{"om":"3771","solicitante":"CAUE DOS SANTOS AZEVEDO","clientCode":"236","clientName":"CARREFOUR COMÉRCIO E INDUSTRIA LTDA.","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"06/12/2026","equipto":"117.15","tecnico":"CAUE DOS SANTOS AZEVEDO","explicacao":"Atuador quebrado"},{"om":"3774","solicitante":"CAUE DOS SANTOS AZEVEDO","clientCode":"144","clientName":"FESTO BRASIL LTDA","solicitado":"05/12/2026","autorizado":"S - 05/12/2026","programado":"05/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"06/12/2026","equipto":"68.1","tecnico":"CAUE DOS SANTOS AZEVEDO","explicacao":"Mangueira entupida"},{"om":"3650","solicitante":"EDSON CARLOS DA SILVA","clientCode":"413","clientName":"YAZAKI DO BRASIL LTDA","solicitado":"07/11/2026","autorizado":"S - 07/11/2026","programado":"27/11/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"04/12/2026","equipto":"56.1","tecnico":"Edson Carlos da Silva","explicacao":"Serviços pendentes"},{"om":"3744","solicitante":"EDSON CARLOS DA SILVA","clientCode":"341","clientName":"GR SERVIÇOS E ALIMENTAÇÃO LTDA","solicitado":"02/12/2026","autorizado":"S - 02/12/2026","programado":"02/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"02/12/2026","equipto":"140.25","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva"},{"om":"3734","solicitante":"EDSON CARLOS DA SILVA","clientCode":"444","clientName":"PLASINCO LTDA","solicitado":"02/12/2026","autorizado":"S - 02/12/2026","programado":"02/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"02/12/2026","equipto":"199.1","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva"},{"om":"3736","solicitante":"EDSON CARLOS DA SILVA","clientCode":"172","clientName":"GONCALVES S.A. INDUSTRIA GRAFICA","solicitado":"02/12/2026","autorizado":"S - 02/12/2026","programado":"02/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"02/12/2026","equipto":"101.25","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva"},{"om":"3751","solicitante":"EDSON CARLOS DA SILVA","clientCode":"9","clientName":"SIEMENS ENERGY BRASIL LTDA","solicitado":"03/12/2026","autorizado":"S - 03/12/2026","programado":"03/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"175.25","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva"},{"om":"3752","solicitante":"EDSON CARLOS DA SILVA","clientCode":"5","clientName":"RENNER SAYERLACK S/A","solicitado":"03/12/2026","autorizado":"S - 03/12/2026","programado":"03/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"16.25","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva"},{"om":"3754","solicitante":"EDSON CARLOS DA SILVA","clientCode":"42","clientName":"EUROFARMA LABORATORIOS S.A.","solicitado":"03/12/2026","autorizado":"S - 03/12/2026","programado":"03/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"89.25","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva"},{"om":"3755","solicitante":"EDSON CARLOS DA SILVA","clientCode":"42","clientName":"EUROFARMA LABORATORIOS S.A.","solicitado":"03/12/2026","autorizado":"S - 03/12/2026","programado":"03/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"45.25","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva"},{"om":"3756","solicitante":"EDSON CARLOS DA SILVA","clientCode":"42","clientName":"EUROFARMA LABORATORIOS S.A.","solicitado":"03/12/2026","autorizado":"S - 03/12/2026","programado":"03/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"6.28","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva"},{"om":"3765","solicitante":"EDSON CARLOS DA SILVA","clientCode":"413","clientName":"YAZAKI DO BRASIL LTDA","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"04/12/2026","equipto":"56.1","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva/desmobilização"},{"om":"3778","solicitante":"EDSON CARLOS DA SILVA","clientCode":"231","clientName":"WMB SUPERMERCADOS DO BRASIL LTDA.","solicitado":"07/12/2026","autorizado":"S - 07/12/2026","programado":"07/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"07/12/2026","equipto":"40.25","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva mensal programada"},{"om":"3781","solicitante":"EDSON CARLOS DA SILVA","clientCode":"28","clientName":"WMB SUPERMERCADOS DO BRASIL LTDA","solicitado":"07/12/2026","autorizado":"S - 07/12/2026","programado":"07/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"07/12/2026","equipto":"26.25","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva mensal programada"},{"om":"3783","solicitante":"EDSON CARLOS DA SILVA","clientCode":"42","clientName":"EUROFARMA LABORATORIOS S.A.","solicitado":"07/12/2026","autorizado":"S - 07/12/2026","programado":"07/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO MANUTENÇÃO CORRETIVA","encerrado":"07/12/2026","equipto":"45.25","tecnico":"Edson Carlos da Silva","explicacao":"Tela rasgada"},{"om":"3785","solicitante":"EDSON CARLOS DA SILVA","clientCode":"334","clientName":"TRANSPORTES LUFT LTDA","solicitado":"07/12/2026","autorizado":"S - 07/12/2026","programado":"07/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"07/12/2026","equipto":"10.25","tecnico":"Edson Carlos da Silva","explicacao":"Preventiva"},{"om":"3738","solicitante":"FRANCISCO JOVENCIO COELHO JUNIOR","clientCode":"337","clientName":"HPE AUTOMOTORES DO BRASIL LTDA","solicitado":"02/12/2026","autorizado":"S - 02/12/2026","programado":"02/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"02/12/2026","equipto":"185.1","tecnico":"FRANCISCO JOVENCIO COELHO JUNIOR","explicacao":"Equipamento com folga na transmissão"},{"om":"3747","solicitante":"FRANCISCO JOVENCIO COELHO JUNIOR","clientCode":"410","clientName":"SÃO SALVADOR ALIMENTOS S.A.","solicitado":"03/12/2026","autorizado":"S - 03/12/2026","programado":"03/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO MANUTENÇÃO CORRETIVA","encerrado":"04/12/2026","equipto":"115.5","tecnico":"FRANCISCO JOVENCIO COELHO JUNIOR","explicacao":"Troca das telas"},{"om":"3772","solicitante":"FRANCISCO JOVENCIO COELHO JUNIOR","clientCode":"383","clientName":"CARREFOUR COMERCIO E INDUSTRIA LTDA","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"05/12/2026","equipto":"61.25","tecnico":"FRANCISCO JOVENCIO COELHO JUNIOR","explicacao":"Preventiva mensal"},{"om":"3769","solicitante":"FRANCISCO JOVENCIO COELHO JUNIOR","clientCode":"462","clientName":"SESC - SERVIÇO SOCIAL DO COM. - ADM REGIONAL DO DF","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"INSTALAÇÃO DE EQUIPAMENTO START-UP","encerrado":"05/12/2026","equipto":"204.1","tecnico":"FRANCISCO JOVENCIO COELHO JUNIOR","explicacao":"Instalação"},{"om":"3770","solicitante":"FRANCISCO JOVENCIO COELHO JUNIOR","clientCode":"392","clientName":"WMB SUPERMERCADOS DO BRASIL LTDA","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"05/12/2026","equipto":"12.25","tecnico":"FRANCISCO JOVENCIO COELHO JUNIOR","explicacao":"Máquina parada com falha no inversor"},{"om":"3773","solicitante":"FRANCISCO JOVENCIO COELHO JUNIOR","clientCode":"337","clientName":"HPE AUTOMOTORES DO BRASIL LTDA","solicitado":"05/12/2026","autorizado":"S - 05/12/2026","programado":"05/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"06/12/2026","equipto":"185.1","tecnico":"FRANCISCO JOVENCIO COELHO JUNIOR","explicacao":"Troca da transmissão"},{"om":"3775","solicitante":"FRANCISCO JOVENCIO COELHO JUNIOR","clientCode":"337","clientName":"HPE AUTOMOTORES DO BRASIL LTDA","solicitado":"06/12/2026","autorizado":"S - 06/12/2026","programado":"06/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO MANUTENÇÃO CORRETIVA","encerrado":"07/12/2026","equipto":"185.1","tecnico":"FRANCISCO JOVENCIO COELHO JUNIOR","explicacao":"Equipamento com aparado Falta de comunicação com o inversor Motor não parte"},{"om":"3746","solicitante":"LEANDRO CAPOCCIA","clientCode":"393","clientName":"MAHLE METAL LEVE S.A.","solicitado":"02/12/2026","autorizado":"S - 02/12/2026","programado":"02/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"02/12/2026","equipto":"180.29","tecnico":"LEANDRO CAPOCCIA","explicacao":"Atualização G5"},{"om":"3733","solicitante":"OTÁVIO MEDEIROS MENDES DE SOUZA","clientCode":"282","clientName":"SEARA ALIMENTOS LTDA","solicitado":"01/12/2026","autorizado":"S - 01/12/2026","programado":"01/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"01/12/2026","equipto":"93.25","tecnico":"Otávio Medeiros Mendes de Sousa","explicacao":"Preventiva"},{"om":"3737","solicitante":"OTÁVIO MEDEIROS MENDES DE SOUZA","clientCode":"41","clientName":"DRESSER-RAND DO BRASIL LTDA","solicitado":"02/12/2026","autorizado":"S - 02/12/2026","programado":"02/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"02/12/2026","equipto":"18.25","tecnico":"Otávio Medeiros Mendes de Sousa","explicacao":"Preventiva"},{"om":"3743","solicitante":"OTÁVIO MEDEIROS MENDES DE SOUZA","clientCode":"393","clientName":"MAHLE METAL LEVE S.A.","solicitado":"02/12/2026","autorizado":"S - 02/12/2026","programado":"02/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"02/12/2026","equipto":"180.25","tecnico":"Otávio Medeiros Mendes de Sousa","explicacao":"Preventiva"},{"om":"3750","solicitante":"OTÁVIO MEDEIROS MENDES DE SOUZA","clientCode":"463","clientName":"CORBION PRODUTOS RENOVÁVEIS LTDA","solicitado":"03/12/2026","autorizado":"S - 03/12/2026","programado":"03/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"03/12/2026","equipto":"49.25","tecnico":"Otávio Medeiros Mendes de Sousa","explicacao":"Preventiva"},{"om":"3761","solicitante":"OTÁVIO MEDEIROS MENDES DE SOUZA","clientCode":"34","clientName":"WMB SUPERMERCADOS DO BRASIL LTDA","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"04/12/2026","equipto":"43.25","tecnico":"Otávio Medeiros Mendes de Sousa","explicacao":"Preventiva"},{"om":"3767","solicitante":"OTÁVIO MEDEIROS MENDES DE SOUZA","clientCode":"417","clientName":"COFCO INTERNATIONAL BRASIL S.A.","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"04/12/2026","equipto":"22.25","tecnico":"Otávio Medeiros Mendes de Sousa","explicacao":"Preventiva"},{"om":"3745","solicitante":"Usuário Interno Manutenção","clientCode":"4","clientName":"BIOCONVERTER FABR. E LOC. DE EQUIPTOS. LTDA","solicitado":"02/12/2026","autorizado":"S - 02/12/2026","programado":"02/12/2026","tarefa":"REFORMA DE EQUIPAMENTO DEVOLVIDO","encerrado":"02/12/2026","equipto":"204.1","tecnico":"Carlos Alberto Sampaio da Silva","explicacao":"envio de equipamento"},{"om":"3748","solicitante":"Usuário Interno Manutenção","clientCode":"4","clientName":"BIOCONVERTER FABR. E LOC. DE EQUIPTOS. LTDA","solicitado":"03/12/2026","autorizado":"S - 03/12/2026","programado":"03/12/2026","tarefa":"REFORMA DE EQUIPAMENTO DEVOLVIDO","encerrado":"03/12/2026","equipto":"165.1","tecnico":"Carlos Alberto Sampaio da Silva","explicacao":"reforma do equipamento"},{"om":"3757","solicitante":"Usuário Interno Manutenção","clientCode":"4","clientName":"BIOCONVERTER FABR. E LOC. DE EQUIPTOS. LTDA","solicitado":"03/12/2026","autorizado":"S - 03/12/2026","programado":"03/12/2026","tarefa":"REFORMA DE EQUIPAMENTO DEVOLVIDO","encerrado":"03/12/2026","equipto":"103.1","tecnico":"Carlos Alberto Sampaio da Silva","explicacao":"reforma de equipamento"},{"om":"3760","solicitante":"Usuário Interno Manutenção","clientCode":"4","clientName":"BIOCONVERTER FABR. E LOC. DE EQUIPTOS. LTDA","solicitado":"04/12/2026","autorizado":"S - 04/12/2026","programado":"04/12/2026","tarefa":"REFORMA DE EQUIPAMENTO DEVOLVIDO","encerrado":"04/12/2026","equipto":"103.1","tecnico":"Carlos Alberto Sampaio da Silva","explicacao":"maquina para liberação para cliente"},{"om":"3515","solicitante":"Yan Santos Rodrigues Almeida","clientCode":"433","clientName":"SESC - SERVICO S. DO COM. - ADM. REG. DO DF","solicitado":"03/11/2026","autorizado":"S - 03/11/2026","programado":"04/11/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"01/12/2026","equipto":"98.1","tecnico":"FRANCISCO JOVENCIO COELHO JUNIOR","explicacao":"SOLICITANÇÃO DE MANUTENÇÃO PREVENTIVA - AGENDADA"},{"om":"3540","solicitante":"Yan Santos Rodrigues Almeida","clientCode":"352","clientName":"ACHE LABORATORIOS FARMACEUTICOS S.A.","solicitado":"03/11/2026","autorizado":"S - 03/11/2026","programado":"12/11/2026","tarefa":"DIAGNÓSTICO PARA AÇÃO PLANO PREVENTIVA","encerrado":"02/12/2026","equipto":"182.1","tecnico":"ANTONIO CEZAR CAMPELO DA SILVA","explicacao":"SOLICITANÇÃO DE MANUTENÇÃO PREVENTIVA - AGENDADA"}]
+    };
+
+    const MT_MONTH_NAMES = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+
+    function formatMonthLabel(monthKey) {
+      if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return monthKey || '--';
+      const [y, m] = monthKey.split('-').map(Number);
+      return `${MT_MONTH_NAMES[m - 1] || m}/${y}`;
+    }
+
+    function normalizeTextMT(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function parseDateBRtoParts(dateStr) {
+      const raw = String(dateStr || '').trim();
+      if (!raw) return null;
+      let m = raw.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (m) return { d: Number(m[1]), m: Number(m[2]), y: Number(m[3]) };
+      m = raw.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return { d: Number(m[3]), m: Number(m[2]), y: Number(m[1]) };
+      return null;
+    }
+
+    function inferMonthKeyFromRecord(rec) {
+      const p = parseDateBRtoParts(rec.encerrado) || parseDateBRtoParts(rec.programado) || parseDateBRtoParts(rec.solicitado);
+      if (!p) return currentMonthlyKey || new Date().toISOString().slice(0, 7);
+      return `${p.y}-${String(p.m).padStart(2, '0')}`;
+    }
+
+    function isInLast10DaysOfMonth(monthKey) {
+      const simEl = document.getElementById('mt-toggle-sim-10d');
+      if (simEl && simEl.checked) return true;
+      if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return false;
+      const [y, m] = monthKey.split('-').map(Number);
+      const now = new Date();
+      const curY = now.getFullYear();
+      const curM = now.getMonth() + 1;
+      if (y < curY || (y === curY && m < curM)) return true; // Mês passado já encerrou
+      if (y > curY || (y === curY && m > curM)) return false; // Mês futuro
+      const daysInMonth = new Date(y, m, 0).getDate();
+      return now.getDate() > (daysInMonth - 10);
+    }
+
+    function getMonthProgressInfo(monthKey) {
+      const [y, m] = (monthKey || '2026-12').split('-').map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      const alertStartDay = daysInMonth - 9;
+      const now = new Date();
+      const curY = now.getFullYear();
+      const curM = now.getMonth() + 1;
+      if (y < curY || (y === curY && m < curM)) {
+        return { daysInMonth, day: daysInMonth, daysLeft: 0, elapsedPct: 100, alertStartDay, isPast: true, isFuture: false };
+      }
+      if (y > curY || (y === curY && m > curM)) {
+        return { daysInMonth, day: 0, daysLeft: daysInMonth, elapsedPct: 0, alertStartDay, isPast: false, isFuture: true };
+      }
+      const day = now.getDate();
+      const daysLeft = Math.max(0, daysInMonth - day);
+      const elapsedPct = Math.round((day / daysInMonth) * 100);
+      return { daysInMonth, day, daysLeft, elapsedPct, alertStartDay, isPast: false, isFuture: false };
+    }
+
+    function classifyOmRecord(rec, useSmart) {
+      if (rec.manualType && ['PREVENTIVA', 'CORRETIVA', 'OUTROS'].includes(rec.manualType)) {
+        return { type: rec.manualType, reclassified: false, manual: true };
+      }
+      const t = normalizeTextMT(rec.tarefa);
+      const e = normalizeTextMT(rec.explicacao);
+
+      if (t.includes('desmobiliz') || t.includes('instalacao') || t.includes('start-up') || t.includes('startup') || t.includes('reforma')) {
+        return { type: 'OUTROS', reclassified: false, manual: false };
+      }
+      if (t.includes('corretiva')) {
+        return { type: 'CORRETIVA', reclassified: false, manual: false };
+      }
+
+      if (!useSmart) {
+        if (t.includes('preventiva')) return { type: 'PREVENTIVA', reclassified: false, manual: false };
+        return { type: 'CORRETIVA', reclassified: false, manual: false };
+      }
+
+      const hasPrevWord = e.includes('preventiva');
+      const corrKeywords = [
+        'queimado', 'quebrado', 'entupida', 'entupido', 'parada', 'parado',
+        'falha', 'reclamando', 'estralo', 'estralando', 'odor', 'lenta',
+        'troca de', 'troca da', 'troca das', 'folga', 'rasgada', 'rasgado',
+        'sem comunicacao', 'falta de comunicacao', 'nao parte', 'vazamento',
+        'defeito', 'reportou', 'peso muito alto', 'servicos pendentes', 'corretiva'
+      ];
+      const isSoftwareOnly = e.includes('atualizacao') && !hasPrevWord;
+
+      if (isSoftwareOnly) {
+        return { type: 'OUTROS', reclassified: t.includes('preventiva'), manual: false };
+      }
+      if (hasPrevWord) {
+        return { type: 'PREVENTIVA', reclassified: false, manual: false };
+      }
+      if (corrKeywords.some(k => e.includes(k)) || !t) {
+        return { type: 'CORRETIVA', reclassified: t.includes('preventiva'), manual: false };
+      }
+      if (t.includes('preventiva')) {
+        return { type: 'PREVENTIVA', reclassified: false, manual: false };
+      }
+      return { type: 'OUTROS', reclassified: false, manual: false };
+    }
+
+    function matchOmToMachine(rec, indexMaps) {
+      const cod = String(rec.clientCode || '').trim();
+      const rawEqp = String(rec.equipto || '').trim();
+      const baseEqp = rawEqp.split('.')[0].replace(/^0+(?=\d)/, '').trim();
+
+      // 1. Correspondência exata por (Cód.Cliente + N° EQP base)
+      const pairKey = `${cod}|${baseEqp}`;
+      if (indexMaps.byPair.has(pairKey)) return indexMaps.byPair.get(pairKey);
+
+      // 2. Fallback: se cliente interno fábrica (código 4), nunca associa a cliente da frota
+      if (cod === '4') return null;
+
+      // 3. Fallback por N° EQP único (quando a máquina mudou de código de cliente)
+      if (baseEqp && indexMaps.byEqp.has(baseEqp) && indexMaps.byEqp.get(baseEqp).length === 1) {
+        // Evita associar desmobilização ou código totalmente diferente de outra planta se não bater
+        const cand = indexMaps.byEqp.get(baseEqp)[0];
+        if (cand.clientCode === cod) return cand;
+      }
+
+      // 4. Fallback por Cód.Cliente único (quando cliente só possui 1 equipamento cadastrado)
+      if (cod && indexMaps.byCode.has(cod) && indexMaps.byCode.get(cod).length === 1 && !baseEqp) {
+        return indexMaps.byCode.get(cod)[0];
+      }
+
+      return null;
+    }
+
+    function computeMonthlyState(monthKey) {
+      const entry = monthlyOmsData[monthKey] || null;
+      const records = entry && Array.isArray(entry.records) ? entry.records : [];
+      const useSmart = document.getElementById('mt-toggle-smart') ? document.getElementById('mt-toggle-smart').checked : true;
+      const last10d = isInLast10DaysOfMonth(monthKey);
+
+      const byPair = new Map();
+      const byEqp = new Map();
+      const byCode = new Map();
+      machinesData.forEach(m => {
+        const c = String(m.clientCode || '').trim();
+        const e = String(m.equipNumber || '').replace(/^0+(?=\d)/, '').trim();
+        byPair.set(`${c}|${e}`, m);
+        if (!byEqp.has(e)) byEqp.set(e, []);
+        byEqp.get(e).push(m);
+        if (!byCode.has(c)) byCode.set(c, []);
+        byCode.get(c).push(m);
+      });
+      const indexMaps = { byPair, byEqp, byCode };
+
+      const omsByEquip = new Map();
+      const unmatched = [];
+      let reclassifiedCount = 0;
+
+      records.forEach(rec => {
+        const cls = classifyOmRecord(rec, useSmart);
+        if (cls.reclassified) reclassifiedCount++;
+        const enriched = { ...rec, _type: cls.type, _reclassified: cls.reclassified, _manual: cls.manual };
+        const m = matchOmToMachine(rec, indexMaps);
+        if (m) {
+          if (!omsByEquip.has(m.id)) omsByEquip.set(m.id, []);
+          omsByEquip.get(m.id).push(enriched);
+        } else {
+          unmatched.push(enriched);
+        }
+      });
+
+      const statusByEquip = new Map();
+      const counts = { PREVENTIVA: 0, PREV_CORR: 0, CORRETIVA: 0, ATRASADA_10D: 0, SEM_VISITA: 0, OUTROS: 0 };
+
+      machinesData.forEach(m => {
+        const list = omsByEquip.get(m.id) || [];
+        const hasPrev = list.some(r => r._type === 'PREVENTIVA');
+        const hasCorr = list.some(r => r._type === 'CORRETIVA');
+        const hasOutros = list.some(r => r._type === 'OUTROS');
+
+        let status = 'SEM_VISITA';
+        if (hasPrev && hasCorr) status = 'PREV_CORR';
+        else if (hasPrev) status = 'PREVENTIVA';
+        else if (hasCorr) status = 'CORRETIVA';
+        else if (hasOutros) status = 'OUTROS';
+        else status = last10d ? 'ATRASADA_10D' : 'SEM_VISITA';
+
+        counts[status]++;
+        statusByEquip.set(m.id, { status, oms: list, hasPrev, hasCorr, hasOutros });
+      });
+
+      return { entry, records, omsByEquip, statusByEquip, unmatched, counts, useSmart, last10d, reclassifiedCount };
+    }
+
+    const MT_STATUS_META = {
+      PREVENTIVA:   { label: 'Apenas Preventiva',         short: 'Preventiva',     dotCls: 'pt--mt-verde',    cor: '#16a34a', dk: '#4ade80', bg: '#dcfce7', txt: '#15803d' },
+      PREV_CORR:    { label: 'Preventiva + Corretiva',    short: 'Prev. + Corr.',  dotCls: 'pt--mt-azul',     cor: '#2563eb', dk: '#60a5fa', bg: '#dbeafe', txt: '#1d4ed8' },
+      CORRETIVA:    { label: 'Apenas Corretiva',          short: 'Só Corretiva',   dotCls: 'pt--mt-laranja',  cor: '#ea580c', dk: '#fb923c', bg: '#ffedd5', txt: '#c2410c' },
+      ATRASADA_10D: { label: 'Sem visita (últ. 10 dias)', short: 'Alerta 10 dias', dotCls: 'pt--mt-vermelho', cor: '#dc2626', dk: '#f87171', bg: '#fee2e2', txt: '#b91c1c' },
+      SEM_VISITA:   { label: 'Aguardando visita',         short: 'Sem visita',     dotCls: '',                cor: '#94a3b8', dk: '#a6c6b1', bg: '#eef2ef', txt: '#536459' },
+      OUTROS:       { label: 'Outros (Inst./Desmob.)',    short: 'Outros',         dotCls: 'pt--mt-outros',   cor: '#7c3aed', dk: '#c4b5fd', bg: '#ede9fe', txt: '#6d28d9' }
+    };
+
+    function populateMonthlyFilters() {
+      const monthSel = document.getElementById('mt-month-select');
+      const techSel = document.getElementById('mt-filter-tech');
+      const ufSel = document.getElementById('mt-filter-region');
+
+      const monthKeys = new Set(Object.keys(monthlyOmsData));
+      monthKeys.add('2026-12');
+      const nowKey = new Date().toISOString().slice(0, 7);
+      monthKeys.add(nowKey);
+      const sortedMonths = Array.from(monthKeys).sort((a, b) => b.localeCompare(a));
+
+      if (!monthKeys.has(currentMonthlyKey)) currentMonthlyKey = sortedMonths[0] || '2026-12';
+      if (monthSel) {
+        monthSel.innerHTML = sortedMonths.map(k => {
+          const cnt = monthlyOmsData[k] && Array.isArray(monthlyOmsData[k].records) ? monthlyOmsData[k].records.length : 0;
+          return `<option value="${k}">${formatMonthLabel(k)}${cnt ? ' (' + cnt + ' OMs)' : ''}</option>`;
+        }).join('');
+        monthSel.value = currentMonthlyKey;
+      }
+
+      const ordemPadrao = [
+        'Técnico Anderson', 'Técnico Cauê', 'Técnico Edson',
+        'Técnico Francisco', 'Técnico Bruno', 'Técnico Antônio', 'Técnico Otávio'
+      ];
+      const techSet = new Set(ordemPadrao);
+      const ufSet = new Set();
+      machinesData.forEach(m => {
+        if (m.tech) techSet.add(m.tech);
+        if (m.state) ufSet.add(m.state);
+      });
+
+      if (techSel) {
+        const cur = techSel.value || 'all';
+        techSel.innerHTML = '<option value="all">Todos</option>' +
+          Array.from(techSet).map(t => `<option value="${esc(t)}">${esc(t.replace('Técnico ', ''))}</option>`).join('');
+        if (cur === 'all' || techSet.has(cur)) techSel.value = cur;
+      }
+      if (ufSel) {
+        const curUf = ufSel.value || 'all';
+        ufSel.innerHTML = '<option value="all">Todos</option>' +
+          Array.from(ufSet).sort().map(uf => `<option value="${esc(uf)}">${esc(uf)}</option>`).join('');
+        if (curUf === 'all' || ufSet.has(curUf)) ufSel.value = curUf;
+      }
+    }
+
+    function onMonthlyMonthChange() {
+      const sel = document.getElementById('mt-month-select');
+      if (sel && sel.value) currentMonthlyKey = sel.value;
+      renderMonthlyView();
+    }
+
+    function filtrarMensalTecnico(tech) {
+      const sel = document.getElementById('mt-filter-tech');
+      if (sel) { sel.value = (sel.value === tech) ? 'all' : tech; renderMonthlyView(); }
+    }
+
+    function filtrarMensalEstado(uf) {
+      const sel = document.getElementById('mt-filter-region');
+      if (sel) { sel.value = (sel.value === uf) ? 'all' : uf; renderMonthlyView(); }
+    }
+
+    function filtrarMensalStatus(st) {
+      const sel = document.getElementById('mt-filter-status');
+      if (sel) { sel.value = st; renderMonthlyView(); }
+    }
+
+    function limparFiltrosMensais() {
+      const s = document.getElementById('mt-search-input');
+      const t = document.getElementById('mt-filter-tech');
+      const u = document.getElementById('mt-filter-region');
+      const st = document.getElementById('mt-filter-status');
+      if (s) s.value = '';
+      if (t) t.value = 'all';
+      if (u) u.value = 'all';
+      if (st) st.value = 'all';
+      renderMonthlyView();
+    }
+
+    function renderMonthlyTechBreakdown(state) {
+      const container = document.getElementById('mt-tech-breakdown-list');
+      if (!container) return;
+      const currentTechVal = document.getElementById('mt-filter-tech')?.value || 'all';
+
+      const ordemPadrao = [
+        'Técnico Anderson', 'Técnico Cauê', 'Técnico Edson',
+        'Técnico Francisco', 'Técnico Bruno', 'Técnico Antônio', 'Técnico Otávio'
+      ];
+      const tecnicosSet = new Set(ordemPadrao);
+      machinesData.forEach(m => { if (m.tech) tecnicosSet.add(m.tech); });
+      const tecnicos = Array.from(tecnicosSet);
+
+      container.innerHTML = tecnicos.map(techName => {
+        const eqs = machinesData.filter(m => m.tech === techName);
+        if (!eqs.length) return '';
+
+        let prevTotal = 0;
+        let redCount = 0;
+        const pontos = eqs.map(m => {
+          const info = state.statusByEquip.get(m.id);
+          const meta = MT_STATUS_META[info.status] || MT_STATUS_META.SEM_VISITA;
+          if (info.hasPrev) prevTotal++;
+          if (info.status === 'ATRASADA_10D') redCount++;
+
+          const omSummary = info.oms.map(o => `OM ${o.om} (${o._type} • ${o.encerrado || o.solicitado}): ${o.explicacao || o.tarefa}`).join(' || ');
+          const titleTxt = `${esc(m.clientName)} (EQP ${esc(m.equipNumber)}) — ${meta.label}`;
+
+          return `<button type="button" class="pt ${meta.dotCls}" title="${titleTxt}" aria-label="${titleTxt}" data-equip-id="${esc(m.id)}" data-client="${esc(m.clientName)}" data-eqp="${esc(m.equipNumber)}" data-status="${esc(info.status)}" data-om-count="${info.oms.length}" data-om-summary="${esc(omSummary)}" onclick="event.stopPropagation(); openMonthlyModal('${esc(m.id)}')"></button>`;
+        }).join('');
+
+        const pct = Math.round((prevTotal / eqs.length) * 100);
+        const badgeCls = redCount > 0 ? 'mt-badge-pct--alerta' : (prevTotal === 0 ? 'mt-badge-pct--zero' : '');
+        const pctBadge = `<span class="mt-badge-pct ${badgeCls}">${prevTotal}/${eqs.length} (${pct}%)</span>`;
+        const nomeCurto = techName.replace('Técnico ', '');
+        const ativo = (currentTechVal === techName) ? 'ativo' : '';
+
+        return `<div class="tecnico ${ativo}" onclick="filtrarMensalTecnico('${esc(techName)}')">
+          <button type="button" class="tecnico__nome" onclick="event.stopPropagation(); filtrarMensalTecnico('${esc(techName)}')" title="Filtrar por ${esc(techName)}" aria-pressed="${ativo === 'ativo'}">${esc(nomeCurto)}</button>
+          <span class="pontos">${pontos}</span>
+          <span class="tecnico__qtd">${pctBadge}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function renderMonthlySidebars(state, techVal, regionVal) {
+      // 1. Cobertura por técnico
+      const techBarsEl = document.getElementById('mt-tech-bars');
+      const techNotaEl = document.getElementById('mt-tech-nota');
+      if (techBarsEl) {
+        const byTech = {};
+        machinesData.forEach(m => {
+          const t = m.tech || 'Sem técnico';
+          if (!byTech[t]) byTech[t] = { total: 0, prev: 0, corrOnly: 0 };
+          byTech[t].total++;
+          const st = state.statusByEquip.get(m.id);
+          if (st && st.hasPrev) byTech[t].prev++;
+          if (st && st.status === 'CORRETIVA') byTech[t].corrOnly++;
+        });
+        const list = Object.entries(byTech).sort((a, b) => (b[1].prev / b[1].total) - (a[1].prev / a[1].total));
+        techBarsEl.innerHTML = list.map(([t, info]) => {
+          const pct = info.total ? Math.round((info.prev / info.total) * 100) : 0;
+          const ativo = techVal === t ? 'ativo' : '';
+          return `<button type="button" class="mt-tech-bar ${ativo}" onclick="filtrarMensalTecnico('${esc(t)}')" title="${esc(t)}: ${info.prev} de ${info.total} com preventiva">
+            <b>${esc(t.replace('Técnico ', ''))}</b>
+            <span class="uf__barra"><i style="width:${pct}%"></i></span>
+            <span>${info.prev}/${info.total} (${pct}%)</span>
+          </button>`;
+        }).join('');
+        if (techNotaEl) {
+          techNotaEl.textContent = 'Percentual considera unidades com Preventiva concluída (bolinhas verdes e azuis).';
+        }
+      }
+
+      // 2. Cobertura por estado
+      const ufEl = document.getElementById('mt-uf-list');
+      const ufNotaEl = document.getElementById('mt-uf-nota');
+      if (ufEl) {
+        const ufs = {};
+        machinesData.forEach(m => {
+          const uf = m.state || 'SP';
+          if (!ufs[uf]) ufs[uf] = { total: 0, prev: 0 };
+          ufs[uf].total++;
+          const st = state.statusByEquip.get(m.id);
+          if (st && st.hasPrev) ufs[uf].prev++;
+        });
+        const keys = Object.keys(ufs).sort((a, b) => (ufs[b].prev / ufs[b].total) - (ufs[a].prev / ufs[a].total) || a.localeCompare(b));
+        ufEl.innerHTML = keys.map(uf => {
+          const info = ufs[uf];
+          const pct = info.total ? Math.round((info.prev / info.total) * 100) : 0;
+          const ativo = regionVal === uf ? 'ativo' : '';
+          return `<button type="button" class="uf__linha ${ativo}" onclick="filtrarMensalEstado('${uf}')" title="Filtrar estado ${uf}">
+            <b>${uf}</b>
+            <span class="uf__barra"><i style="width:${pct}%"></i></span>
+            <span>${info.prev}/${info.total}</span>
+          </button>`;
+        }).join('');
+        if (ufNotaEl) {
+          const comPrev = keys.filter(k => ufs[k].prev > 0).length;
+          ufNotaEl.textContent = `${comPrev} de ${keys.length} estados já registraram preventivas em ${formatMonthLabel(currentMonthlyKey)}.`;
+        }
+      }
+
+      // 3. OMs fora do catálogo / fábrica
+      const unmList = document.getElementById('mt-unmatched-list');
+      const unmCnt = document.getElementById('mt-unmatched-count');
+      if (unmCnt) unmCnt.textContent = state.unmatched.length;
+      if (unmList) {
+        if (!state.unmatched.length) {
+          unmList.innerHTML = '<p style="margin:0; font-size:13px; color:var(--texto-3);">Todas as OMs importadas foram vinculadas a equipamentos ativos da frota.</p>';
+        } else {
+          unmList.innerHTML = state.unmatched.map(o => {
+            const isFabrica = String(o.clientCode || '').trim() === '4';
+            return `<div class="mt-unmatched-item">
+              <b>OM ${esc(o.om)} • ${esc(o.clientName || 'Cliente ' + o.clientCode)}</b>
+              <small>Cód. ${esc(o.clientCode)} • EQP ${esc(o.equipto || '-')} • ${esc(o.encerrado || o.solicitado)}</small>
+              <small style="color:${isFabrica ? 'var(--texto-3)' : '#b45309'}; font-weight:600;">${isFabrica ? 'Reforma interna / fábrica' : 'Não cadastrado na frota ativa'} — ${esc(o.explicacao || o.tarefa)}</small>
+            </div>`;
+          }).join('');
+        }
+      }
+    }
+
+    function renderMonthlyView() {
+      populateMonthlyFilters();
+      const state = computeMonthlyState(currentMonthlyKey);
+      const totalCount = machinesData.length;
+      const prevOnly = state.counts.PREVENTIVA;
+      const prevCorr = state.counts.PREV_CORR;
+      const corrOnly = state.counts.CORRETIVA;
+      const semVisita = state.counts.SEM_VISITA + state.counts.ATRASADA_10D;
+      const outros = state.counts.OUTROS;
+      const prevCovered = prevOnly + prevCorr;
+      const pct = totalCount ? Math.round((prevCovered / totalCount) * 100) : 0;
+
+      // Atualiza badge na barra lateral esquerda
+      document.querySelectorAll('.contador-mensal').forEach(el => {
+        el.textContent = `${pct}%`;
+        el.classList.toggle('hidden', state.records.length === 0);
+      });
+
+      if (document.getElementById('mt-header-total')) document.getElementById('mt-header-total').textContent = totalCount;
+      if (document.getElementById('mt-header-tecs')) document.getElementById('mt-header-tecs').textContent = new Set(machinesData.map(m => m.tech)).size;
+      if (document.getElementById('mt-stat-prev')) document.getElementById('mt-stat-prev').textContent = prevOnly;
+      if (document.getElementById('mt-stat-both')) document.getElementById('mt-stat-both').textContent = prevCorr;
+      if (document.getElementById('mt-stat-corr')) document.getElementById('mt-stat-corr').textContent = corrOnly;
+      if (document.getElementById('mt-stat-none')) document.getElementById('mt-stat-none').textContent = semVisita;
+      if (document.getElementById('mt-stat-none-lbl')) {
+        document.getElementById('mt-stat-none-lbl').textContent = state.last10d ? 'alerta 10 dias' : 'sem visita';
+      }
+      if (document.getElementById('mt-stat-pct')) document.getElementById('mt-stat-pct').textContent = `${pct}%`;
+
+      const monthLabel = formatMonthLabel(currentMonthlyKey);
+      const prog = getMonthProgressInfo(currentMonthlyKey);
+      const dataEl = document.getElementById('mt-frota-data');
+      if (dataEl) {
+        dataEl.textContent = `Atendimentos em ${monthLabel} • ${state.records.length} OMs encerradas importadas`;
+      }
+
+      const mancheteEl = document.getElementById('mt-frota-manchete');
+      if (mancheteEl) {
+        mancheteEl.innerHTML = prevCovered === 0
+          ? 'Nenhuma <em>preventiva</em> registrada ainda'
+          : `<em>${prevCovered}</em> de ${totalCount} unidades com preventiva`;
+      }
+
+      const subEl = document.getElementById('mt-frota-sub');
+      if (subEl) {
+        const alertaTxt = state.last10d
+          ? `Alerta vermelho ATIVO: ${semVisita} unidades ainda sem visita.`
+          : `Faltam ${prog.daysLeft} dias para fechar o mês • alerta vermelho ativa a partir do dia ${prog.alertStartDay}.`;
+        subEl.textContent = `${prevOnly} só preventiva, ${prevCorr} preventiva + corretiva, ${corrOnly} só corretiva. ${alertaTxt}`;
+      }
+
+      // Barra de ritmo do mês (Pace)
+      const paceFill = document.getElementById('mt-pace-fill');
+      const paceMarker = document.getElementById('mt-pace-marker');
+      const paceText = document.getElementById('mt-pace-text');
+      const paceBadge = document.getElementById('mt-pace-badge');
+      if (paceFill && paceMarker && paceText && paceBadge) {
+        paceFill.style.width = `${Math.min(100, pct)}%`;
+        paceMarker.style.left = `${Math.min(100, prog.elapsedPct)}%`;
+        const diff = pct - prog.elapsedPct;
+        paceText.innerHTML = `<b>Ritmo de ${monthLabel}:</b> ${pct}% das preventivas feitas vs ${prog.elapsedPct}% do mês decorrido (linha amarela)`;
+        if (prog.isFuture) {
+          paceBadge.textContent = 'Mês futuro';
+          paceBadge.style.color = '#a6c6b1';
+        } else if (diff >= -3) {
+          paceBadge.textContent = diff >= 3 ? `+${diff} p.p. adiantado` : 'No ritmo esperado';
+          paceBadge.style.color = '#86efac';
+        } else {
+          paceBadge.textContent = `${diff} p.p. abaixo do ritmo`;
+          paceBadge.style.color = '#fca5a5';
+        }
+      }
+
+      // Status da última importação
+      const statusInfoEl = document.getElementById('mt-import-status-info');
+      if (statusInfoEl) {
+        if (!state.entry || !state.records.length) {
+          statusInfoEl.innerHTML = `<span class="mt-pill-info">Nenhuma planilha importada para ${esc(monthLabel)} ainda.</span>`;
+        } else {
+          const linkedCount = state.records.length - state.unmatched.length;
+          const reclassPill = state.reclassifiedCount > 0
+            ? `<span class="mt-pill-reclass" title="OMs abertas como Preventiva no ERP cuja Explicação descreve falha/corretiva">⚠ ${state.reclassifiedCount} OMs reclassificadas pela Explicação</span>`
+            : '';
+          statusInfoEl.innerHTML = `
+            <span class="mt-pill-info">📄 ${esc(state.entry.fileName || 'Planilha OMs')}</span>
+            <span class="mt-pill-info">✓ ${linkedCount} OMs na frota • ${state.unmatched.length} fora do catálogo</span>
+            <span class="mt-pill-info">🕒 ${esc(formatDateTime(state.entry.updatedAt))} (${esc(curto(state.entry.updatedBy || 'Sistema'))})</span>
+            ${reclassPill}
+          `;
+        }
+      }
+
+      renderMonthlyTechBreakdown(state);
+
+      const searchVal = (document.getElementById('mt-search-input')?.value || '').trim().toLowerCase();
+      const techVal = document.getElementById('mt-filter-tech')?.value || 'all';
+      const regionVal = document.getElementById('mt-filter-region')?.value || 'all';
+      const statusVal = document.getElementById('mt-filter-status')?.value || 'all';
+
+      // Chips de filtro
+      const chipsEl = document.getElementById('mt-status-chips');
+      if (chipsEl) {
+        const noneLabel = state.last10d ? 'Alerta últimos 10 dias' : 'Sem visita no mês';
+        const noneColor = state.last10d ? '#ef4444' : '#94a3b8';
+        chipsEl.innerHTML =
+          `<button type="button" class="chip ${statusVal === 'all' ? 'ativo' : ''}" onclick="filtrarMensalStatus('all')">Todos <b>${totalCount}</b></button>` +
+          `<button type="button" class="chip ${statusVal === 'PREVENTIVA' ? 'ativo' : ''} ${prevOnly ? '' : 'vazio'}" style="--cor:#22c55e" onclick="filtrarMensalStatus('PREVENTIVA')"><i></i>Só Preventiva <b>${prevOnly}</b></button>` +
+          `<button type="button" class="chip ${statusVal === 'PREV_CORR' ? 'ativo' : ''} ${prevCorr ? '' : 'vazio'}" style="--cor:#3b82f6" onclick="filtrarMensalStatus('PREV_CORR')"><i></i>Prev. + Corretiva <b>${prevCorr}</b></button>` +
+          `<button type="button" class="chip ${statusVal === 'CORRETIVA' ? 'ativo' : ''} ${corrOnly ? '' : 'vazio'}" style="--cor:#f97316" onclick="filtrarMensalStatus('CORRETIVA')"><i></i>Só Corretiva <b>${corrOnly}</b></button>` +
+          `<button type="button" class="chip ${statusVal === 'SEM_VISITA' ? 'ativo' : ''} ${semVisita ? '' : 'vazio'}" style="--cor:${noneColor}" onclick="filtrarMensalStatus('SEM_VISITA')"><i></i>${noneLabel} <b>${semVisita}</b></button>` +
+          (outros ? `<button type="button" class="chip ${statusVal === 'OUTROS' ? 'ativo' : ''}" style="--cor:#a78bfa" onclick="filtrarMensalStatus('OUTROS')"><i></i>Outros <b>${outros}</b></button>` : '');
+      }
+
+      renderMonthlySidebars(state, techVal, regionVal);
+
+      // Filtra equipamentos para a lista de cards
+      const grid = document.getElementById('mt-cards-grid');
+      const emptyState = document.getElementById('mt-empty-state');
+      if (!grid) return;
+
+      const filtered = machinesData.filter(m => {
+        const st = state.statusByEquip.get(m.id);
+        if (statusVal !== 'all') {
+          if (statusVal === 'SEM_VISITA') {
+            if (st.status !== 'SEM_VISITA' && st.status !== 'ATRASADA_10D') return false;
+          } else if (st.status !== statusVal) {
+            return false;
+          }
+        }
+        if (techVal !== 'all' && m.tech !== techVal) return false;
+        if (regionVal !== 'all' && (m.state || 'SP') !== regionVal) return false;
+        if (searchVal) {
+          const omsText = st.oms.map(o => `${o.om} ${o.tarefa} ${o.explicacao} ${o.tecnico} ${o.encerrado}`).join(' ');
+          const hay = [m.id, m.clientName, m.clientCode, m.equipNumber, m.tech, m.state, omsText].join(' ').toLowerCase();
+          if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+      });
+
+      // Ordenação inteligente: Alerta vermelho / Só corretiva / Prev+Corr / Só Preventiva / Outros / Sem visita
+      const prio = { ATRASADA_10D: 0, CORRETIVA: 1, PREV_CORR: 2, PREVENTIVA: 3, OUTROS: 4, SEM_VISITA: 5 };
+      const ordem = new Map(machinesData.map((m, i) => [m.id, i]));
+      filtered.sort((a, b) => {
+        const stA = state.statusByEquip.get(a.id).status;
+        const stB = state.statusByEquip.get(b.id).status;
+        if (prio[stA] !== prio[stB]) return prio[stA] - prio[stB];
+        return ordem.get(a.id) - ordem.get(b.id);
+      });
+
+      const subFila = document.getElementById('mt-fila-sub');
+      if (subFila) {
+        subFila.textContent = `${filtered.length} ${filtered.length === 1 ? 'unidade exibida' : 'unidades exibidas'} em ${monthLabel}`;
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        grid.classList.add('hidden');
+        if (emptyState) emptyState.classList.remove('hidden');
+        return;
+      }
+      if (emptyState) emptyState.classList.add('hidden');
+      grid.classList.remove('hidden');
+
+      grid.innerHTML = filtered.map(m => {
+        const st = state.statusByEquip.get(m.id);
+        const meta = MT_STATUS_META[st.status] || MT_STATUS_META.SEM_VISITA;
+        const metaLine = `<span>EQP <b>${esc(m.equipNumber)}</b></span><span>Cód. <b>${esc(m.clientCode)}</b></span><span>${ic('local')}${esc(m.state || 'SP')}</span><span>${ic('pessoa')}${esc(m.tech)}</span>`;
+        const badgeHtml = `<span class="selo" style="--bg:${meta.bg}; --cor:${meta.txt};"><i style="width:9px; height:9px; border-radius:50%; background:${meta.cor}; display:inline-block;"></i>${esc(meta.label)}</span>`;
+
+        const omsHtml = st.oms.length
+          ? `<div class="mt-om-list">${st.oms.map(o => {
+              const omCor = o._type === 'PREVENTIVA' ? '#16a34a' : (o._type === 'CORRETIVA' ? '#ea580c' : '#7c3aed');
+              const omLbl = o._type === 'PREVENTIVA' ? 'Preventiva' : (o._type === 'CORRETIVA' ? 'Corretiva' : 'Outros');
+              return `<div class="mt-om-item" style="--cor:${omCor}">
+                <div class="mt-om-item__top">
+                  <span>OM #${esc(o.om)}</span>
+                  <span style="color:${omCor};">• ${omLbl}</span>
+                  <span style="color:var(--texto-3); font-weight:500;">Encerrada: ${esc(o.encerrado || '-')}</span>
+                  ${o._reclassified ? '<span class="mt-pill-reclass">Reclassificada</span>' : ''}
+                  ${o._manual ? '<span class="mt-pill-info" style="font-size:11px; padding:1px 7px;">Manual</span>' : ''}
+                </div>
+                <div class="mt-om-item__exp">${esc(o.explicacao || o.tarefa || 'Sem observação')}</div>
+              </div>`;
+            }).join('')}</div>`
+          : `<p style="margin:8px 0 0; font-size:13px; color:${st.status === 'ATRASADA_10D' ? '#b91c1c' : 'var(--texto-3)'}; font-weight:${st.status === 'ATRASADA_10D' ? '600' : '400'};">${st.status === 'ATRASADA_10D' ? 'Atenção: nenhuma visita encerrada nos últimos 10 dias do mês.' : 'Nenhuma OM encerrada registrada neste mês ainda.'}</p>`;
+
+        const lastOm = st.oms.length ? st.oms[st.oms.length - 1] : null;
+        const whenHtml = st.oms.length
+          ? `<div class="oc__quando"><b>${st.oms.length}</b> ${st.oms.length === 1 ? 'OM no mês' : 'OMs no mês'}<br>Último encerr.: <b>${esc(lastOm.encerrado || lastOm.solicitado || '-')}</b></div>`
+          : `<div class="oc__quando">${st.status === 'ATRASADA_10D' ? '<b style="color:#b91c1c;">Programar visita urgente</b>' : 'Aguardando agendamento / encerramento da OM.'}</div>`;
+
+        return `<article class="oc oc--sw" style="--cor:${meta.cor};">
+          <div class="oc__info">
+            <div class="oc__linha1">
+              <h3 class="oc__cliente">${esc(m.clientName)}</h3>
+              ${badgeHtml}
+            </div>
+            <div class="oc__meta">${metaLine}</div>
+            ${omsHtml}
+          </div>
+          <div class="oc__tempo">
+            ${whenHtml}
+            <div class="oc__acoes">
+              <button type="button" class="btn btn--claro btn--sm" style="flex:1;" onclick="openMonthlyModal('${esc(m.id)}')">
+                ${ic('atendimentos', 'ico--sm')}Ver detalhes
+              </button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function openMonthlyModal(equipId) {
+      const m = machinesData.find(x => x.id === equipId);
+      if (!m) return;
+      const state = computeMonthlyState(currentMonthlyKey);
+      const st = state.statusByEquip.get(m.id);
+      const meta = MT_STATUS_META[st.status] || MT_STATUS_META.SEM_VISITA;
+
+      document.getElementById('mt-modal-title').textContent = m.clientName;
+      document.getElementById('mt-modal-sub').innerHTML = `<span>EQP <b>${esc(m.equipNumber)}</b></span><span>Cód. <b>${esc(m.clientCode)}</b></span><span>${ic('local')}${esc(m.state || 'SP')}</span><span>${ic('pessoa')}${esc(m.tech)}</span>`;
+      const badge = document.getElementById('mt-modal-status-badge');
+      badge.style = `--bg:${meta.bg}; --cor:${meta.txt};`;
+      badge.innerHTML = `<i style="width:9px; height:9px; border-radius:50%; background:${meta.cor}; display:inline-block;"></i>${esc(meta.label)}`;
+      document.getElementById('mt-modal-month-badge').textContent = formatMonthLabel(currentMonthlyKey);
+
+      const body = document.getElementById('mt-modal-body');
+      if (!st.oms.length) {
+        body.innerHTML = `<div class="bloco">
+          <h4>Situação em ${esc(formatMonthLabel(currentMonthlyKey))}</h4>
+          <p style="margin:0; color:var(--texto-2); font-size:14px;">Nenhuma Ordem de Manutenção encerrada foi encontrada para este equipamento na planilha importada deste mês.</p>
+          ${st.status === 'ATRASADA_10D' ? '<p style="margin:10px 0 0; color:#b91c1c; font-weight:600; font-size:13.5px;">🔴 Alerta ativo: unidade sem visita na reta final do mês.</p>' : ''}
+        </div>`;
+      } else {
+        body.innerHTML = `<div class="bloco">
+          <h4>OMs Encerradas (${st.oms.length})</h4>
+          <div style="display:grid; gap:12px;">
+            ${st.oms.map(o => {
+              const omCor = o._type === 'PREVENTIVA' ? '#16a34a' : (o._type === 'CORRETIVA' ? '#ea580c' : '#7c3aed');
+              const curSel = o.manualType || 'AUTO';
+              return `<div class="mt-om-item" style="--cor:${omCor}; background:#fff; border:1px solid var(--aco-200); border-left:4px solid ${omCor};">
+                <div class="mt-om-item__top">
+                  <span>OM #${esc(o.om)}</span>
+                  <span style="color:${omCor};">• ${o._type}</span>
+                  ${o._reclassified ? '<span class="mt-pill-reclass">Reclassificada pela explicação</span>' : ''}
+                </div>
+                <div style="margin-top:6px; font-size:12.5px; color:var(--texto-2); display:grid; gap:3px;">
+                  <div><b>Tarefa (ERP):</b> ${esc(o.tarefa || '(em branco)')}</div>
+                  <div><b>Explicação:</b> ${esc(o.explicacao || '-')}</div>
+                  <div><b>Solicitado:</b> ${esc(o.solicitado || '-')} &nbsp;|&nbsp; <b>Encerrado:</b> ${esc(o.encerrado || '-')}</div>
+                  <div><b>Técnico OM:</b> ${esc(o.tecnico || '-')} &nbsp;|&nbsp; <b>EQP ERP:</b> ${esc(o.equipto || '-')}</div>
+                </div>
+                <div class="mt-override-row">
+                  <span>Classificação desta OM:</span>
+                  <select onchange="overrideOmManualType('${esc(o.om)}', this.value, '${esc(m.id)}')">
+                    <option value="AUTO" ${curSel === 'AUTO' ? 'selected' : ''}>Automática</option>
+                    <option value="PREVENTIVA" ${curSel === 'PREVENTIVA' ? 'selected' : ''}>Forçar: Preventiva</option>
+                    <option value="CORRETIVA" ${curSel === 'CORRETIVA' ? 'selected' : ''}>Forçar: Corretiva</option>
+                    <option value="OUTROS" ${curSel === 'OUTROS' ? 'selected' : ''}>Forçar: Outros</option>
+                  </select>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }
+
+      document.getElementById('modal-monthly-detail').classList.remove('hidden');
+    }
+
+    function closeMonthlyModal() {
+      const modal = document.getElementById('modal-monthly-detail');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function overrideOmManualType(omNumber, newType, equipId) {
+      const entry = monthlyOmsData[currentMonthlyKey];
+      if (!entry || !Array.isArray(entry.records)) return;
+      const target = entry.records.find(r => String(r.om) === String(omNumber));
+      if (!target) return;
+      if (newType === 'AUTO') delete target.manualType;
+      else target.manualType = newType;
+      entry.updatedAt = new Date().toISOString();
+      entry.updatedBy = currentUser ? currentUser.name : 'Controlador';
+      saveMonthlyLocalCache();
+      renderMonthlyView();
+      openMonthlyModal(equipId);
+      await pushCloudData({ monthlyOmsChanges: { [currentMonthlyKey]: entry } });
+      showRealtimeToast(`Classificação da OM #${omNumber} atualizada!`);
+    }
+
+    // =========================================================================
+    // IMPORTAÇÃO DE PLANILHA DE OMs (.CSV / .XLSX / .XLS)
+    // =========================================================================
+
+    function parseCsvTextRobust(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '');
+      const sampleLines = clean.split(/\r?\n/).filter(l => l.trim().length > 0).slice(0, 5).join('\n');
+      const semiCount = (sampleLines.match(/;/g) || []).length;
+      const commaCount = (sampleLines.match(/,/g) || []).length;
+      const delim = semiCount > commaCount ? ';' : ',';
+
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { field += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === delim) { row.push(field); field = ''; }
+          else if (ch === '\r' && next === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(field); rows.push(row); row = []; field = ''; }
+          else { field += ch; }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function excelSerialToDateBR(val) {
+      if (typeof val === 'number' && val > 25000 && val < 80000) {
+        const utcDays = Math.floor(val - 25569);
+        const dt = new Date(utcDays * 86400 * 1000);
+        const dd = String(dt.getUTCDate()).padStart(2, '0');
+        const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+        const yy = dt.getUTCFullYear();
+        return `${dd}/${mm}/${yy}`;
+      }
+      return String(val ?? '').trim();
+    }
+
+    function rowsToOmRecords(matrix) {
+      if (!Array.isArray(matrix) || !matrix.length) return [];
+
+      // Encontra a linha de cabeçalho real (pula "Ferramenta: Consulta Genérica" etc.)
+      let hdrIdx = -1;
+      for (let i = 0; i < Math.min(matrix.length, 15); i++) {
+        const normCells = (matrix[i] || []).map(c => normalizeTextMT(c));
+        const hasOm = normCells.some(c => c === 'om' || c === 'n om' || c === 'numero om');
+        const hasCli = normCells.some(c => c.includes('cliente') || c.includes('cod.cliente') || c.includes('cod cliente'));
+        if (hasOm && hasCli) { hdrIdx = i; break; }
+      }
+      if (hdrIdx < 0) return [];
+
+      const hdr = matrix[hdrIdx].map(c => normalizeTextMT(c));
+      const findCol = (preds) => hdr.findIndex(h => preds.some(p => p(h)));
+
+      const idxOm = findCol([h => h === 'om', h => h.includes('num') && h.includes('om')]);
+      const idxSol = findCol([h => h === 'solicitante']);
+      const idxCod = findCol([h => h.includes('cod') && h.includes('cliente'), h => h === 'codigo']);
+      const idxCli = findCol([h => h === 'cliente', h => h.includes('nome') && h.includes('cliente')]);
+      const idxDtSol = findCol([h => h === 'solicitado']);
+      const idxAut = findCol([h => h === 'autorizado']);
+      const idxProg = findCol([h => h === 'programado']);
+      const idxTarefa = findCol([h => h === 'tarefa', h => h.includes('tipo')]);
+      const idxEnc = findCol([h => h === 'encerrado', h => h.includes('fechamento')]);
+      const idxEqp = findCol([h => h.includes('equipto'), h => h.includes('equip')]);
+      const idxTec = findCol([h => h === 'tecnico', h => h.includes('tecnic')]);
+      const idxExp = findCol([h => h.includes('explicacao'), h => h.includes('observa'), h => h.includes('descr')]);
+
+      const parsed = [];
+      for (let r = hdrIdx + 1; r < matrix.length; r++) {
+        const line = matrix[r] || [];
+        const om = String(idxOm >= 0 ? (line[idxOm] ?? '') : '').trim();
+        const cod = String(idxCod >= 0 ? (line[idxCod] ?? '') : '').trim();
+        const cli = String(idxCli >= 0 ? (line[idxCli] ?? '') : '').trim();
+        if (!om && !cod && !cli) continue;
+        if (normalizeTextMT(om) === 'om' || normalizeTextMT(om).startsWith('total')) continue;
+
+        parsed.push({
+          om: om || `ROW-${r}`,
+          solicitante: String(idxSol >= 0 ? (line[idxSol] ?? '') : '').trim(),
+          clientCode: cod,
+          clientName: cli,
+          solicitado: idxDtSol >= 0 ? excelSerialToDateBR(line[idxDtSol]) : '',
+          autorizado: String(idxAut >= 0 ? (line[idxAut] ?? '') : '').trim(),
+          programado: idxProg >= 0 ? excelSerialToDateBR(line[idxProg]) : '',
+          tarefa: String(idxTarefa >= 0 ? (line[idxTarefa] ?? '') : '').trim(),
+          encerrado: idxEnc >= 0 ? excelSerialToDateBR(line[idxEnc]) : '',
+          equipto: String(idxEqp >= 0 ? (line[idxEqp] ?? '') : '').trim(),
+          tecnico: String(idxTec >= 0 ? (line[idxTec] ?? '') : '').trim(),
+          explicacao: String(idxExp >= 0 ? (line[idxExp] ?? '') : '').replace(/\s+/g, ' ').trim()
+        });
+      }
+      return parsed;
+    }
+
+    async function processMonthlyUploadedFile(file) {
+      if (!file) return;
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      let matrix = [];
+
+      try {
+        if (ext === 'xlsx' || ext === 'xls') {
+          if (typeof XLSX === 'undefined') {
+            alert('⚠️ A biblioteca de leitura de Excel (.xlsx) não carregou (sem internet). Salve a planilha como CSV ou conecte-se à internet e tente novamente.');
+            return;
+          }
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' });
+        } else {
+          const buf = await file.arrayBuffer();
+          let text = new TextDecoder('utf-8').decode(buf);
+          // Fallback para Windows-1252 / ISO-8859-1 se detectar caracteres corrompidos
+          if (text.includes('\uFFFD')) {
+            text = new TextDecoder('windows-1252').decode(buf);
+          }
+          matrix = parseCsvTextRobust(text);
+        }
+      } catch (err) {
+        console.error('Erro ao ler planilha de OMs:', err);
+        alert('❌ Não foi possível ler o arquivo selecionado. Verifique se é um CSV ou Excel válido.');
+        return;
+      }
+
+      const records = rowsToOmRecords(matrix);
+      if (!records.length) {
+        alert('⚠️ Nenhuma OM válida encontrada na planilha. Verifique se o arquivo contém as colunas OM, Cód.Cliente, Cliente, Tarefa, Encerrado, Equiptos e Explicação.');
+        return;
+      }
+
+      // Agrupa por mês (YYYY-MM) com base na data de Encerrado
+      const groupedByMonth = {};
+      records.forEach(rec => {
+        const mk = inferMonthKeyFromRecord(rec);
+        if (!groupedByMonth[mk]) groupedByMonth[mk] = [];
+        groupedByMonth[mk].push(rec);
+      });
+
+      const mode = document.getElementById('mt-import-mode')?.value || 'merge';
+      const nowIso = new Date().toISOString();
+      const authorName = currentUser ? currentUser.name : 'Controlador';
+      const cloudPatch = {};
+      const importedMonths = [];
+
+      Object.entries(groupedByMonth).forEach(([mk, newRecs]) => {
+        let finalRecs = [];
+        if (mode === 'merge' && monthlyOmsData[mk] && Array.isArray(monthlyOmsData[mk].records)) {
+          const byOm = new Map(monthlyOmsData[mk].records.map(r => [String(r.om), r]));
+          newRecs.forEach(nr => {
+            const prev = byOm.get(String(nr.om));
+            byOm.set(String(nr.om), prev && prev.manualType ? { ...nr, manualType: prev.manualType } : nr);
+          });
+          finalRecs = Array.from(byOm.values());
+        } else {
+          finalRecs = newRecs;
+        }
+        const entry = {
+          monthKey: mk,
+          fileName: file.name,
+          updatedAt: nowIso,
+          updatedBy: authorName,
+          records: finalRecs
+        };
+        monthlyOmsData[mk] = entry;
+        cloudPatch[mk] = entry;
+        importedMonths.push(`${formatMonthLabel(mk)} (${finalRecs.length} OMs)`);
+      });
+
+      const primaryMonth = Object.keys(groupedByMonth).sort((a, b) => groupedByMonth[b].length - groupedByMonth[a].length)[0];
+      if (primaryMonth) currentMonthlyKey = primaryMonth;
+
+      saveMonthlyLocalCache();
+      addHistoryLog({
+        action: 'IMPORTACAO_OM',
+        author: authorName,
+        details: `📥 PLANILHA DE OMs IMPORTADA (${file.name}): ${records.length} OMs processadas em ${importedMonths.join(', ')} (modo: ${mode === 'merge' ? 'Mesclar' : 'Substituir'}).`
+      });
+
+      renderMonthlyView();
+      renderHistoryView();
+      await pushCloudData({ monthlyOmsChanges: cloudPatch });
+      showRealtimeToast(`Planilha importada! ${records.length} OMs atualizadas (${importedMonths.join(', ')}).`);
+    }
+
+    function handleMonthlyFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      if (file) processMonthlyUploadedFile(file);
+      e.target.value = '';
+    }
+
+    function setupMonthlyUploadDropzone() {
+      const zone = document.getElementById('mt-upload-zone');
+      if (!zone) return;
+      ['dragenter', 'dragover'].forEach(evt => {
+        zone.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add('dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        zone.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove('dragover');
+        });
+      });
+      zone.addEventListener('drop', e => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) processMonthlyUploadedFile(file);
+      });
+    }
+
+    async function clearCurrentMonthOms() {
+      const mk = currentMonthlyKey;
+      const entry = monthlyOmsData[mk];
+      if (!entry || !entry.records || !entry.records.length) {
+        alert('Não há OMs importadas neste mês para limpar.');
+        return;
+      }
+      if (!confirm(`Limpar todas as ${entry.records.length} OMs importadas de ${formatMonthLabel(mk)}?`)) return;
+      const authorName = currentUser ? currentUser.name : 'Controlador Master';
+      delete monthlyOmsData[mk];
+      saveMonthlyLocalCache();
+      addHistoryLog({
+        action: 'IMPORTACAO_OM',
+        author: authorName,
+        details: `🗑️ OMs DE ${formatMonthLabel(mk).toUpperCase()} LIMPAS por ${authorName}.`
+      });
+      renderMonthlyView();
+      renderHistoryView();
+      await pushCloudData({ monthlyOmsChanges: { [mk]: null } });
+      showRealtimeToast(`OMs de ${formatMonthLabel(mk)} removidas.`);
+    }
+
+    function setupMonthlyMatrixTooltip() {
+      const container = document.getElementById('mt-tech-breakdown-list');
+      const tip = document.getElementById('mt-matrix-tooltip');
+      if (!container || !tip) return;
+
+      container.addEventListener('mouseover', (e) => {
+        const btn = e.target.closest('button.pt');
+        if (!btn) return;
+        const client = btn.getAttribute('data-client') || '';
+        const eqp = btn.getAttribute('data-eqp') || '';
+        const status = btn.getAttribute('data-status') || 'SEM_VISITA';
+        const omSummary = btn.getAttribute('data-om-summary') || '';
+        const meta = MT_STATUS_META[status] || MT_STATUS_META.SEM_VISITA;
+
+        const omLines = omSummary
+          ? omSummary.split(' || ').map(l => `<div style="margin-top:3px;">• ${esc(l)}</div>`).join('')
+          : `<div style="color:#cbd5e1; margin-top:3px;">${status === 'ATRASADA_10D' ? 'Nenhuma visita registrada na reta final do mês.' : 'Nenhuma visita registrada neste mês.'}</div>`;
+
+        tip.innerHTML = `
+          <b>${esc(client)}</b>
+          <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:4px;">EQP ${esc(eqp)}</div>
+          <div class="alerta-tag" style="background:${meta.bg}; color:${meta.txt}; border:1px solid ${meta.cor};">
+            ● ${esc(meta.label)}
+          </div>
+          <div class="relato-txt">${omLines}</div>
+          <div style="font-size:10.5px; color:#94a3b8; margin-top:5px;">Clique para abrir as OMs da unidade</div>
+        `;
+        tip.classList.remove('hidden');
+        tip.style.left = `${e.clientX}px`;
+        tip.style.top = `${e.clientY}px`;
+      });
+
+      container.addEventListener('mousemove', (e) => {
+        if (!tip.classList.contains('hidden')) {
+          tip.style.left = `${e.clientX}px`;
+          tip.style.top = `${e.clientY}px`;
+        }
+      });
+
+      container.addEventListener('mouseout', (e) => {
+        const btn = e.target.closest('button.pt');
+        if (btn) tip.classList.add('hidden');
+      });
+    }
+
+    function exportMonthlyCSV() {
+      const state = computeMonthlyState(currentMonthlyKey);
+      const headers = ['Mes', 'EQP', 'Cliente', 'Codigo', 'UF', 'Tecnico', 'Situacao', 'Qtd_OMs', 'OMs_Preventivas', 'OMs_Corretivas', 'Detalhes_OMs'];
+      const rows = machinesData.map(m => {
+        const st = state.statusByEquip.get(m.id);
+        const meta = MT_STATUS_META[st.status] || MT_STATUS_META.SEM_VISITA;
+        const prevs = st.oms.filter(o => o._type === 'PREVENTIVA').map(o => o.om).join(', ');
+        const corrs = st.oms.filter(o => o._type === 'CORRETIVA').map(o => o.om).join(', ');
+        const dets = st.oms.map(o => `OM ${o.om} (${o._type} ${o.encerrado}): ${o.explicacao || o.tarefa}`).join(' | ');
+        return [
+          currentMonthlyKey,
+          m.equipNumber,
+          `"${(m.clientName || '').replace(/"/g, '""')}"`,
+          m.clientCode,
+          m.state || 'SP',
+          `"${(m.tech || '').replace(/"/g, '""')}"`,
+          `"${meta.label}"`,
+          st.oms.length,
+          `"${prevs}"`,
+          `"${corrs}"`,
+          `"${dets.replace(/"/g, '""')}"`
+        ];
+      });
+      const csv = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `atendimentos_mensais_${currentMonthlyKey}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
     // =========================================================================
     // INICIALIZAÇÃO DO SISTEMA
     // =========================================================================
@@ -4608,6 +6121,18 @@ button.pt--sw-ok:hover {
         } catch(e) { softwareUpdatesData = {}; }
       }
 
+      const storedMt = localStorage.getItem('fleet_v9_monthly_oms');
+      if (storedMt) {
+        try {
+          const parsedMt = JSON.parse(storedMt);
+          if (parsedMt && typeof parsedMt === 'object' && !Array.isArray(parsedMt)) monthlyOmsData = parsedMt;
+        } catch(e) { monthlyOmsData = {}; }
+      }
+      if (!storedMt) {
+        monthlyOmsData['2026-12'] = { ...INITIAL_MONTHLY_OMS_2026_12, records: INITIAL_MONTHLY_OMS_2026_12.records.map(r => ({ ...r })) };
+        saveMonthlyLocalCache();
+      }
+
       populateClientFilterOptions();
       renderTechBreakdown();
       renderControllerView();
@@ -4618,8 +6143,11 @@ button.pt--sw-ok:hover {
       populateMachineTechFilter();
       renderMachinesCatalogView();
       renderSoftwareView();
+      renderMonthlyView();
       setupMatrixTooltip();
       setupSoftwareMatrixTooltip();
+      setupMonthlyMatrixTooltip();
+      setupMonthlyUploadDropzone();
 
       await fetchCloudData();
     }

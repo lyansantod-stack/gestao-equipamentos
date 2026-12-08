@@ -15,7 +15,7 @@ const DEFAULT_USERS = [
 const KEY = 'fleet-state';
 
 async function loadStore(store) {
-  const state = { occurrences: [], users: DEFAULT_USERS, history: [], catalog: null, softwareUpdates: {} };
+  const state = { occurrences: [], users: DEFAULT_USERS, history: [], catalog: null, softwareUpdates: {}, monthlyOms: {} };
   const saved = await store.get(KEY, { type: 'json' });
   if (saved) {
     if (Array.isArray(saved.occurrences)) state.occurrences = saved.occurrences;
@@ -24,6 +24,9 @@ async function loadStore(store) {
     if (Array.isArray(saved.catalog)) state.catalog = saved.catalog;
     if (saved.softwareUpdates && typeof saved.softwareUpdates === 'object' && !Array.isArray(saved.softwareUpdates)) {
       state.softwareUpdates = saved.softwareUpdates;
+    }
+    if (saved.monthlyOms && typeof saved.monthlyOms === 'object' && !Array.isArray(saved.monthlyOms)) {
+      state.monthlyOms = saved.monthlyOms;
     }
   }
   return state;
@@ -99,6 +102,22 @@ exports.handler = async (event) => {
           const incomingTime = sw.savedAt || new Date().toISOString();
           if (existing && existing.savedAt && existing.savedAt > incomingTime) return;
           state.softwareUpdates[eqId] = { ...sw, savedAt: incomingTime };
+        });
+      }
+
+      // Atendimentos Mensais (OMs importadas por mês YYYY-MM; updatedAt mais recente vence)
+      if (data.monthlyOmsChanges && typeof data.monthlyOmsChanges === 'object' && !Array.isArray(data.monthlyOmsChanges)) {
+        if (!state.monthlyOms || typeof state.monthlyOms !== 'object') state.monthlyOms = {};
+        Object.entries(data.monthlyOmsChanges).forEach(([monthKey, payload]) => {
+          if (!monthKey) return;
+          if (payload === null) {
+            delete state.monthlyOms[monthKey];
+            return;
+          }
+          const existing = state.monthlyOms[monthKey];
+          const incomingTime = payload.updatedAt || new Date().toISOString();
+          if (existing && existing.updatedAt && existing.updatedAt > incomingTime) return;
+          state.monthlyOms[monthKey] = { ...payload, updatedAt: incomingTime };
         });
       }
 
