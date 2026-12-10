@@ -1941,7 +1941,15 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
 
         <!-- PRÉ-VISUALIZAÇÃO ANTES DE APLICAR -->
         <div id="fi-preview-section" class="bloco hidden" style="display:grid; gap:12px;">
-          <h4 style="margin:0;">Prévia da atualização (confira antes de aplicar)</h4>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <h4 style="margin:0;">Prévia da atualização (confira antes de aplicar)</h4>
+            <label class="seletor" style="--pad: 56px; height:36px;"><small>Modo</small>
+              <select id="fi-import-mode" onchange="recomputeFleetImportMode()" style="font-size:12.5px;">
+                <option value="partial">Atualizar só os técnicos da lista</option>
+                <option value="full">Substituir a base inteira</option>
+              </select>
+            </label>
+          </div>
 
           <div class="fi-summary-grid">
             <div class="fi-stat"><b id="fi-prev-total">0</b><span>equipamentos</span></div>
@@ -2003,7 +2011,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       : 'https://gestao-equipamentos-br.netlify.app/.netlify/functions/sync';
 
     const INITIAL_EQUIPMENTS = [
-      // Técnico Anderson (15)
+      // Técnico Anderson (17)
       { clientName: 'GUAI-CARREFOUR', clientCode: '241', equipNumber: '119', tech: 'Técnico Anderson', state: 'SP' },
       { clientName: 'STO - YAZAKI', clientCode: '345', equipNumber: '72', tech: 'Técnico Anderson', state: 'PR' },
       { clientName: 'HORI-JOHN D', clientCode: '403', equipNumber: '41', tech: 'Técnico Anderson', state: 'SC' },
@@ -2019,6 +2027,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       { clientName: 'PELO-HPR BIG', clientCode: '108', equipNumber: '82', tech: 'Técnico Anderson', state: 'RS' },
       { clientName: 'TAUB-CARREF', clientCode: '210', equipNumber: '116', tech: 'Técnico Anderson', state: 'SP' },
       { clientName: 'MOGI-AGCO', clientCode: '322', equipNumber: '79', tech: 'Técnico Anderson', state: 'SP' },
+      { clientName: 'BRAG-ALERE', clientCode: '317', equipNumber: '160', tech: 'Técnico Anderson', state: 'SP', customId: 'EQP-317-160-BRAG' },
+      { clientName: 'CAXIA-SEARA', clientCode: '475', equipNumber: '51', tech: 'Técnico Anderson', state: 'RS' },
 
       // Técnico Cauê (31)
       { clientName: 'SANT-ULTRA', clientCode: '353', equipNumber: '189', tech: 'Técnico Cauê', state: 'SP' },
@@ -2053,7 +2063,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       { clientName: 'IBIR-MERCURE', clientCode: '283', equipNumber: '85', tech: 'Técnico Cauê', state: 'SP' },
       { clientName: 'PAMP -CARREFO', clientCode: '460', equipNumber: '30', tech: 'Técnico Cauê', state: 'SP' },
 
-      // Técnico Edson (30)
+      // Técnico Edson (29)
       { clientName: 'MAIR-DSM', clientCode: '446', equipNumber: '99', tech: 'Técnico Edson', state: 'SP' },
       { clientName: 'ALUM-SODEXO', clientCode: '118', equipNumber: '31', tech: 'Técnico Edson', state: 'SP' },
       { clientName: 'SORO-CARREFOUR', clientCode: '207', equipNumber: '114', tech: 'Técnico Edson', state: 'SP' },
@@ -2082,7 +2092,6 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       { clientName: 'CENT-NOVOTEL', clientCode: '325', equipNumber: '17', tech: 'Técnico Edson', state: 'SP' },
       { clientName: 'BARRA-IBIS-50', clientCode: '415', equipNumber: '88', tech: 'Técnico Edson', state: 'SP' },
       { clientName: 'BOM R.-SAMS', clientCode: '26', equipNumber: '91', tech: 'Técnico Edson', state: 'SP' },
-      { clientName: 'BRAG-ALERE', clientCode: '317', equipNumber: '160', tech: 'Técnico Edson', state: 'SP', customId: 'EQP-317-160-BRAG' },
       { clientName: 'GRU-CONTINENTAL', clientCode: '333', equipNumber: '161', tech: 'Técnico Edson', state: 'SP' },
 
       // Técnico Francisco (17)
@@ -6298,6 +6307,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     // =========================================================================
 
     let pendingFleetImport = null;
+    let lastRawFleetImport = null;
 
     function fiStripAccents(str) {
       return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -6652,9 +6662,48 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       return items;
     }
 
-    function previewFleetImport(rawItems, sourceLabel) {
+    function recomputeFleetImportMode() {
+      if (!lastRawFleetImport) return;
+      const mode = document.getElementById('fi-import-mode')?.value || 'full';
+      previewFleetImport(lastRawFleetImport.rawItems, lastRawFleetImport.sourceLabel, mode);
+    }
+
+    function previewFleetImport(rawItems, sourceLabel, forcedMode) {
+      lastRawFleetImport = { rawItems, sourceLabel };
       const errEl = document.getElementById('fi-error-box');
       if (errEl) errEl.classList.add('hidden');
+
+      const uploadedTechs = new Set(rawItems.map(i => i.tech));
+      const existingTechs = new Set(machinesData.map(m => m.tech));
+      const modeSel = document.getElementById('fi-import-mode');
+      let mode = forcedMode;
+      if (!mode) {
+        // Se o usuário enviou apenas parte dos técnicos (ex.: só Técnico Anderson), seleciona automaticamente o modo parcial para não apagar os outros técnicos!
+        mode = (uploadedTechs.size > 0 && uploadedTechs.size < existingTechs.size) ? 'partial' : 'full';
+        if (modeSel) modeSel.value = mode;
+      }
+
+      // Em modo parcial, mantém intactos os equipamentos dos demais técnicos que não estão na lista enviada (exceto máquinas transferidas para os técnicos da lista)
+      let effectiveItems = rawItems;
+      if (mode === 'partial') {
+        const uploadedNames = new Set(rawItems.map(i => fiNormalizeClientKey(i.clientName)));
+        const uploadedPairs = new Set(rawItems.map(i => `${i.clientCode}::${i.equipNumber}`));
+        const keptOthers = machinesData
+          .filter(m => {
+            if (uploadedTechs.has(m.tech)) return false;
+            const cNorm = fiNormalizeClientKey(m.clientName);
+            if (uploadedNames.has(cNorm)) return false;
+            return true;
+          })
+          .map(m => ({
+            clientName: m.clientName,
+            clientCode: m.clientCode,
+            equipNumber: m.equipNumber,
+            tech: m.tech,
+            state: m.state || 'SP'
+          }));
+        effectiveItems = [...rawItems, ...keptOthers];
+      }
 
       const existingById = new Map();
       const existingByClient = new Map();
@@ -6666,14 +6715,14 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
 
       // Resolve UFs e desambigua eventuais colisões de Código+EQP sem sobrescrever máquinas existentes
       const baseIdCounts = {};
-      rawItems.forEach(item => {
+      effectiveItems.forEach(item => {
         const bid = `EQP-${item.clientCode}-${item.equipNumber}`;
         baseIdCounts[bid] = (baseIdCounts[bid] || 0) + 1;
       });
 
       const usedIds = new Set();
       const duplicateWarnings = [];
-      const resolved = rawItems.map(item => {
+      const resolved = effectiveItems.map(item => {
         const baseId = `EQP-${item.clientCode}-${item.equipNumber}`;
         const clientNorm = fiNormalizeClientKey(item.clientName);
         const exactExisting = existingById.get(baseId);
