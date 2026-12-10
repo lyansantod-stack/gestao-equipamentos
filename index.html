@@ -973,6 +973,91 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
   .fi-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* ---------- Permissões de Abas por Usuário ---------- */
+.dialogo--user { width: min(540px, calc(100vw - 32px)); }
+.user-tabs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.user-tabs-head .rotulo { margin: 0; }
+.user-tabs-actions { display: flex; gap: 6px; }
+.user-tabs-actions button {
+  border: 1px solid var(--aco-200);
+  background: var(--aco-50);
+  color: var(--texto-2);
+  border-radius: 8px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+.user-tabs-actions button:hover { background: var(--aco-100); color: var(--texto); }
+.user-tabs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.user-tab-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1.5px solid var(--aco-200);
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-2);
+  transition: all .14s ease;
+  user-select: none;
+}
+.user-tab-opt:hover { border-color: var(--aco-300); background: var(--aco-50); }
+.user-tab-opt input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--folha);
+  flex: none;
+  cursor: pointer;
+}
+.user-tab-opt .ico { width: 16px; height: 16px; color: var(--texto-3); flex: none; }
+.user-tab-opt:has(input:checked) {
+  border-color: var(--folha);
+  background: #effaf3;
+  color: var(--musgo-800);
+}
+.user-tab-opt:has(input:checked) .ico { color: var(--folha-escura); }
+.user-tab-opt.travado { opacity: .82; cursor: not-allowed; }
+.user-tab-opt small {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f5f3ff;
+  color: #7c3aed;
+}
+.user-tabs-pills { display: flex; flex-wrap: wrap; gap: 4px; max-width: 260px; }
+.user-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--aco-100);
+  color: var(--texto-2);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.user-tab-pill--all { background: #e3f4e9; color: var(--folha-escura); }
+@media (max-width: 520px) {
+  .user-tabs-grid { grid-template-columns: 1fr; }
+}
+
   </style>
 </head>
 <body>
@@ -1566,13 +1651,13 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
 
       <section id="view-users" class="vista hidden">
         <div class="topo">
-          <div><h1>Usuários</h1><p>Quem acessa o sistema e quais equipamentos cada um vê. Só o master entra aqui.</p></div>
+          <div><h1>Usuários</h1><p>Quem acessa o sistema, quais equipamentos vê e quais abas do menu lateral cada usuário pode acessar.</p></div>
           <div class="topo__acoes"><button class="btn btn--primario" onclick="openCreateUserModal()"><svg class="ico" aria-hidden="true"><use href="#i-usuario-mais"/></svg>Novo usuário</button></div>
         </div>
-        <div class="nota-topo"><svg class="ico" aria-hidden="true"><use href="#i-cadeado"/></svg><div><b>As senhas não aparecem em lugar nenhum.</b> Para trocar a senha de alguém, use Redefinir e informe a nova. Cada um troca a própria em "Trocar minha senha".</div></div>
+        <div class="nota-topo"><svg class="ico" aria-hidden="true"><use href="#i-cadeado"/></svg><div><b>Controle de acesso customizado por aba.</b> Clique em <b>Editar</b> em qualquer usuário para escolher exatamente quais abas do menu esquerdo ficam liberadas para ele e redefinir a senha quando necessário.</div></div>
         <div class="tabela-cartao">
           <table class="tabela">
-            <thead><tr><th>Usuário</th><th>Login</th><th>Perfil</th><th>Equipamentos</th><th>Senha</th><th></th></tr></thead>
+            <thead><tr><th>Usuário</th><th>Login</th><th>Perfil</th><th>Equipamentos</th><th>Abas liberadas</th><th style="text-align:right">Ações</th></tr></thead>
             <tbody id="users-table-body"></tbody>
           </table>
         </div>
@@ -1692,30 +1777,45 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
   <!-- CADASTRAR / EDITAR USUÁRIO -->
   <div id="modal-user-form" class="hidden">
     <div class="veu" onclick="closeUserModal()"></div>
-    <div class="dialogo" role="dialog" aria-modal="true" aria-labelledby="modal-user-title">
+    <div class="dialogo dialogo--user" role="dialog" aria-modal="true" aria-labelledby="modal-user-title">
       <h3><span id="modal-user-title">Novo usuário</span><button class="icone-btn" type="button" onclick="closeUserModal()" title="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></h3>
       <form onsubmit="handleSaveUser(event)" class="form">
         <input type="hidden" id="user-form-id" value="">
         <div><label class="rotulo" for="user-form-name">Nome completo / identificação</label><input type="text" id="user-form-name" class="campo-input" placeholder="Ex.: Técnico Mateus ou Controlador Roberto" required></div>
-        <div><label class="rotulo" for="user-form-username">Login</label><input type="text" id="user-form-username" class="campo-input" placeholder="Ex.: mateus" required autocapitalize="none" spellcheck="false"></div>
-        <div><label class="rotulo" for="user-form-pass" id="user-form-pass-rotulo">Senha de acesso (mínimo 6 caracteres)</label><input type="text" id="user-form-pass" class="campo-input" placeholder="Ex.: mateus123" autocomplete="new-password" minlength="6"></div>
-        <div><label class="rotulo" for="user-form-role">Perfil de acesso</label>
-          <span class="campo-sel"><select id="user-form-role">
-            <option value="TECH">Técnico de campo</option>
-            <option value="OPERATOR">Operador (Acesso geral e notas, sem exclusão)</option>
-            <option value="MASTER">Controlador master (acesso total)</option>
-          </select></span></div>
-        <div><label class="rotulo" for="user-form-allowed">Equipamentos que vê</label>
-          <span class="campo-sel"><select id="user-form-allowed">
-            <option value="all">Todos os 144 equipamentos (sem restrição)</option>
-            <option value="Técnico Anderson">Técnico Anderson (15)</option>
-            <option value="Técnico Cauê">Técnico Cauê (31)</option>
-            <option value="Técnico Edson">Técnico Edson (30)</option>
-            <option value="Técnico Francisco">Técnico Francisco (17)</option>
-            <option value="Técnico Bruno">Técnico Bruno (7)</option>
-            <option value="Técnico Antônio">Técnico Antônio (22)</option>
-            <option value="Técnico Otávio">Técnico Otávio (22)</option>
-          </select></span></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div><label class="rotulo" for="user-form-username">Login</label><input type="text" id="user-form-username" class="campo-input" placeholder="Ex.: mateus" required autocapitalize="none" spellcheck="false"></div>
+          <div><label class="rotulo" for="user-form-pass" id="user-form-pass-rotulo">Senha (mín. 6 caracteres)</label><input type="text" id="user-form-pass" class="campo-input" placeholder="Ex.: mateus123" autocomplete="new-password" minlength="6"></div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div><label class="rotulo" for="user-form-role">Perfil de acesso</label>
+            <span class="campo-sel"><select id="user-form-role" onchange="onUserFormRoleChange()">
+              <option value="TECH">Técnico de campo</option>
+              <option value="OPERATOR">Operador (Acesso geral e notas, sem exclusão)</option>
+              <option value="MASTER">Controlador master (acesso total)</option>
+            </select></span></div>
+          <div><label class="rotulo" for="user-form-allowed">Equipamentos que vê</label>
+            <span class="campo-sel"><select id="user-form-allowed">
+              <option value="all">Todos os equipamentos (sem restrição)</option>
+              <option value="Técnico Anderson">Técnico Anderson</option>
+              <option value="Técnico Cauê">Técnico Cauê</option>
+              <option value="Técnico Edson">Técnico Edson</option>
+              <option value="Técnico Francisco">Técnico Francisco</option>
+              <option value="Técnico Bruno">Técnico Bruno</option>
+              <option value="Técnico Antônio">Técnico Antônio</option>
+              <option value="Técnico Otávio">Técnico Otávio</option>
+            </select></span></div>
+        </div>
+        <div>
+          <div class="user-tabs-head">
+            <span class="rotulo">Abas liberadas no menu lateral</span>
+            <div class="user-tabs-actions">
+              <button type="button" onclick="selectAllUserTabs(true)">Marcar todas</button>
+              <button type="button" onclick="selectAllUserTabs(false)">Limpar</button>
+            </div>
+          </div>
+          <div id="user-form-tabs-grid" class="user-tabs-grid"></div>
+          <small style="display:block; margin-top:6px; font-size:12px; color:var(--texto-3);">O usuário verá no menu esquerdo e no celular somente as abas marcadas acima.</small>
+        </div>
         <div class="acoes"><button type="button" class="btn btn--claro" onclick="closeUserModal()">Cancelar</button><button type="submit" class="btn btn--primario"><svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>Salvar usuário</button></div>
       </form>
     </div>
@@ -2494,7 +2594,13 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         }
         if (currentUser) {
           const fresh = usersData.find(u => u.id === currentUser.id);
-          if (fresh) { currentUser = fresh; updateUserHeaderBadge(); }
+          if (fresh) {
+            const changedSelf = JSON.stringify(fresh) !== JSON.stringify(currentUser);
+            currentUser = fresh;
+            localStorage.setItem('fleet_v9_current_user', JSON.stringify(fresh));
+            updateUserHeaderBadge();
+            if (changedSelf) applyUserPermissions();
+          }
         }
       }
 
@@ -2731,7 +2837,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       };
       if (Object.keys(softwareChanges).length > 0) payload.data.softwareChanges = softwareChanges;
       if (Object.keys(monthlyOmsChanges).length > 0) payload.data.monthlyOmsChanges = monthlyOmsChanges;
-      if (cloudUsersJson !== null && usersJson !== cloudUsersJson) payload.data.users = usersData;
+      if (opts.forceUsers || (cloudUsersJson !== null && usersJson !== cloudUsersJson)) payload.data.users = usersData;
 
       syncInFlight = true;
       try {
@@ -2913,7 +3019,9 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         document.getElementById('login-password-input').value = '';
         updateUserHeaderBadge();
         applyUserPermissions();
-        renderControllerView();
+        const allowed = getUserAllowedTabs(u);
+        const startTab = allowed.includes('controller') ? 'controller' : (allowed[0] || 'controller');
+        switchView(startTab);
       } else {
         errEl.classList.remove('hidden');
       }
@@ -2959,25 +3067,89 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       `;
     }
 
+    const ALL_APP_TABS = [
+      { id: 'controller', label: 'Painel', ico: 'painel' },
+      { id: 'monthly', label: 'Atendimentos Mensais', ico: 'atendimentos' },
+      { id: 'mobile', label: 'Campo', ico: 'celular' },
+      { id: 'email', label: 'Alertas', ico: 'email' },
+      { id: 'history', label: 'Histórico', ico: 'historico' },
+      { id: 'machines', label: 'Máquinas', ico: 'maquinas' },
+      { id: 'software', label: 'Software', ico: 'software' },
+      { id: 'users', label: 'Usuários', ico: 'usuarios', adminBadge: 'Admin' }
+    ];
+
+    const VALID_TAB_IDS = new Set(ALL_APP_TABS.map(t => t.id));
+
+    function getDefaultTabsForRole(role) {
+      if (role === 'MASTER') return ALL_APP_TABS.map(t => t.id);
+      return ALL_APP_TABS.filter(t => t.id !== 'users').map(t => t.id);
+    }
+
+    function getUserAllowedTabs(user) {
+      if (!user) return ['controller'];
+      let tabs;
+      if (Array.isArray(user.allowedTabs) && user.allowedTabs.length > 0) {
+        tabs = user.allowedTabs.filter(id => VALID_TAB_IDS.has(id));
+      } else {
+        tabs = getDefaultTabsForRole(user.role);
+      }
+      if (user.id === 'usr-master' && !tabs.includes('users')) {
+        tabs = [...tabs, 'users'];
+      }
+      if (!tabs.length) tabs = ['controller'];
+      return tabs;
+    }
+
+    function canUserAccessTab(user, tabId) {
+      if (!user) return tabId === 'controller';
+      return getUserAllowedTabs(user).includes(tabId);
+    }
+
+    function getCurrentVisibleViewName() {
+      for (const t of ALL_APP_TABS) {
+        const el = document.getElementById('view-' + t.id);
+        if (el && !el.classList.contains('hidden')) return t.id;
+      }
+      return 'controller';
+    }
+
     function applyUserPermissions() {
-      const btnUsers = document.getElementById('btn-view-users');
       const btnReset = document.getElementById('btn-reset-data');
       const btnNewMachine = document.getElementById('btn-new-machine');
       const techSelect = document.getElementById('mobile-tech-select');
 
-      const isMaster = currentUser && currentUser.role === 'MASTER';
-      const isOperator = currentUser && currentUser.role === 'OPERATOR';
+      const isMaster = !!(currentUser && currentUser.role === 'MASTER');
+      const allowedTabs = getUserAllowedTabs(currentUser);
 
-      document.querySelectorAll('.so-master').forEach(el => {
-        el.classList.toggle('hidden', !isMaster);
-      });
+      // Ações exclusivas de Master (excluir ocorrências, importar frota, criar/editar máquinas, resetar base)
       document.querySelectorAll('.so-master-acao').forEach(el => {
         el.classList.toggle('hidden', !isMaster);
       });
+      if (btnReset) btnReset.classList.toggle('hidden', !isMaster);
 
       if (btnNewMachine) {
-        if (isMaster) btnNewMachine.classList.remove('hidden');
-        else btnNewMachine.classList.add('hidden');
+        btnNewMachine.classList.toggle('hidden', !isMaster);
+      }
+
+      // Menu lateral esquerdo: libera/oculta cada aba conforme allowedTabs do usuário
+      document.querySelectorAll('.nav button[data-view]').forEach(btn => {
+        const viewId = btn.dataset.view;
+        btn.classList.toggle('hidden', !allowedTabs.includes(viewId));
+      });
+      document.querySelectorAll('.nav .nav__sep').forEach(sep => {
+        sep.classList.toggle('hidden', !allowedTabs.includes('users'));
+      });
+
+      // Barra inferior mobile: mostra apenas as abas liberadas e ajusta o grid automaticamente
+      const bottomNav = document.querySelector('.barra-inferior');
+      if (bottomNav) {
+        let visibleMobileCount = 0;
+        bottomNav.querySelectorAll('button[data-view]').forEach(btn => {
+          const allowed = allowedTabs.includes(btn.dataset.view);
+          btn.classList.toggle('hidden', !allowed);
+          if (allowed) visibleMobileCount++;
+        });
+        bottomNav.style.setProperty('--n', String(Math.max(1, visibleMobileCount)));
       }
 
       if (currentUser && currentUser.role === 'TECH') {
@@ -2986,9 +3158,27 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           onMobileTechChange();
         }
       }
+
+      // Se o usuário estiver em uma aba que não está mais liberada para ele, redireciona para a primeira aba liberada
+      if (currentUser) {
+        const activeView = getCurrentVisibleViewName();
+        if (!allowedTabs.includes(activeView)) {
+          switchView(allowedTabs[0]);
+        }
+      }
     }
 
     function switchView(viewName) {
+      if (currentUser && !canUserAccessTab(currentUser, viewName)) {
+        const allowed = getUserAllowedTabs(currentUser);
+        const fallback = allowed[0] || 'controller';
+        if (viewName !== fallback) {
+          alert('🔒 Seu usuário não tem permissão para acessar esta aba.');
+          switchView(fallback);
+          return;
+        }
+      }
+
       document.getElementById('view-controller').classList.add('hidden');
       document.getElementById('view-mobile').classList.add('hidden');
       document.getElementById('view-email').classList.add('hidden');
@@ -3037,9 +3227,10 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         document.getElementById('view-software').classList.remove('hidden');
         renderSoftwareView();
       } else if (viewName === 'users') {
-        if (!currentUser || currentUser.role !== 'MASTER') {
-          alert('🔒 Acesso exclusivo do Controlador Master.');
-          switchView('controller');
+        if (!currentUser || !canUserAccessTab(currentUser, 'users')) {
+          alert('🔒 Acesso exclusivo para usuários com permissão na aba Usuários.');
+          const allowed = getUserAllowedTabs(currentUser);
+          switchView(allowed[0] || 'controller');
           return;
         }
         document.getElementById('view-users').classList.remove('hidden');
@@ -4405,6 +4596,75 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     // CONTROLE DE USUÁRIOS (VIEW USERS)
     // =========================================================================
 
+    function renderUserTabsBadges(u) {
+      const allowed = getUserAllowedTabs(u);
+      const nonAdminCount = ALL_APP_TABS.filter(t => t.id !== 'users').length;
+      if (allowed.length === ALL_APP_TABS.length) {
+        return `<div class="user-tabs-pills"><span class="user-tab-pill user-tab-pill--all">Acesso total (${allowed.length} abas)</span></div>`;
+      }
+      if (allowed.length === nonAdminCount && !allowed.includes('users')) {
+        return `<div class="user-tabs-pills"><span class="user-tab-pill user-tab-pill--all">Todas operacionais (${allowed.length} abas)</span></div>`;
+      }
+      return `<div class="user-tabs-pills">` +
+        allowed.map(id => {
+          const t = ALL_APP_TABS.find(x => x.id === id);
+          const shortLabel = t ? t.label.replace('Atendimentos Mensais', 'Mensal') : id;
+          return `<span class="user-tab-pill">${esc(shortLabel)}</span>`;
+        }).join('') +
+        `</div>`;
+    }
+
+    function renderUserTabsCheckboxes(selectedTabs, editingUserId) {
+      const grid = document.getElementById('user-form-tabs-grid');
+      if (!grid) return;
+      const selSet = new Set(Array.isArray(selectedTabs) ? selectedTabs : []);
+      const isPrimaryMaster = (editingUserId === 'usr-master');
+
+      grid.innerHTML = ALL_APP_TABS.map(t => {
+        const locked = isPrimaryMaster && t.id === 'users';
+        const checked = locked || selSet.has(t.id);
+        return `
+          <label class="user-tab-opt ${locked ? 'travado' : ''}" title="${locked ? 'O Master principal sempre mantém acesso à aba Usuários' : 'Liberar ou ocultar a aba ' + esc(t.label)}">
+            <input type="checkbox" name="user-form-tab" value="${esc(t.id)}" ${checked ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+            <svg class="ico" aria-hidden="true"><use href="#i-${esc(t.ico)}"/></svg>
+            <span>${esc(t.label)}</span>
+            ${t.adminBadge ? `<small>${esc(t.adminBadge)}</small>` : ''}
+          </label>
+        `;
+      }).join('');
+    }
+
+    function selectAllUserTabs(checkAll) {
+      const editingId = document.getElementById('user-form-id')?.value || '';
+      const isPrimaryMaster = (editingId === 'usr-master');
+      document.querySelectorAll('input[name="user-form-tab"]').forEach(chk => {
+        if (isPrimaryMaster && chk.value === 'users') {
+          chk.checked = true;
+          return;
+        }
+        if (chk.value === 'users' && checkAll) {
+          const role = document.getElementById('user-form-role')?.value || 'TECH';
+          chk.checked = (role === 'MASTER');
+          return;
+        }
+        chk.checked = !!checkAll;
+      });
+    }
+
+    function onUserFormRoleChange() {
+      const editingId = document.getElementById('user-form-id')?.value || '';
+      const role = document.getElementById('user-form-role')?.value || 'TECH';
+      // Ao cadastrar um novo usuário, ajusta o padrão de abas ao trocar o perfil (continuando editável)
+      if (!editingId) {
+        renderUserTabsCheckboxes(getDefaultTabsForRole(role), '');
+      } else {
+        const usersChk = document.querySelector('input[name="user-form-tab"][value="users"]');
+        if (usersChk && editingId !== 'usr-master' && role === 'MASTER') {
+          usersChk.checked = true;
+        }
+      }
+    }
+
     function renderUsersTable() {
       const tbody = document.getElementById('users-table-body');
       if (!tbody) return;
@@ -4421,10 +4681,10 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
                 <b>${esc(u.name)}</b>
               </div>
             </td>
-            <td><code style="background:var(--aco-100); padding:2px 6px; border-radius:4px;">${esc(u.username)}</code></td>
-            <td><span style="font-family:monospace; color:var(--texto-2);">${esc(u.pass)}</span></td>
-            <td>${badge}</td>
-            <td>${esc(u.allowedTech === 'all' ? 'Todos os equipamentos' : u.allowedTech)}</td>
+            <td data-r="Login"><code style="background:var(--aco-100); padding:2px 6px; border-radius:4px;">${esc(u.username)}</code></td>
+            <td data-r="Perfil">${badge}</td>
+            <td data-r="Equipamentos">${esc(u.allowedTech === 'all' ? 'Todos os equipamentos' : u.allowedTech)}</td>
+            <td data-r="Abas">${renderUserTabsBadges(u)}</td>
             <td style="text-align:right">
               <div style="display:flex; justify-content:flex-end; gap:6px;">
                 <button type="button" class="btn btn--claro btn--sm" onclick="openEditUserModal('${u.id}')">
@@ -4443,6 +4703,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     }
 
     function openCreateUserModal() {
+      syncAllTechnicianDropdowns();
       document.getElementById('modal-user-title').textContent = 'Cadastrar Novo Usuário';
       document.getElementById('user-form-id').value = '';
       document.getElementById('user-form-name').value = '';
@@ -4450,19 +4711,23 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       document.getElementById('user-form-pass').value = '';
       document.getElementById('user-form-role').value = 'TECH';
       document.getElementById('user-form-allowed').value = 'all';
+      renderUserTabsCheckboxes(getDefaultTabsForRole('TECH'), '');
       document.getElementById('modal-user-form').classList.remove('hidden');
     }
 
     function openEditUserModal(id) {
       const u = usersData.find(x => x.id === id);
       if (!u) return;
+      syncAllTechnicianDropdowns();
       document.getElementById('modal-user-title').textContent = 'Editar Usuário';
       document.getElementById('user-form-id').value = u.id;
       document.getElementById('user-form-name').value = u.name;
       document.getElementById('user-form-username').value = u.username;
       document.getElementById('user-form-pass').value = u.pass;
       document.getElementById('user-form-role').value = u.role;
-      document.getElementById('user-form-allowed').value = u.allowedTech || 'all';
+      const allowedSel = document.getElementById('user-form-allowed');
+      if (allowedSel) allowedSel.value = u.allowedTech || 'all';
+      renderUserTabsCheckboxes(getUserAllowedTabs(u), u.id);
       document.getElementById('modal-user-form').classList.remove('hidden');
     }
 
@@ -4479,6 +4744,18 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       const role = document.getElementById('user-form-role').value;
       const allowedTech = document.getElementById('user-form-allowed').value;
 
+      const selectedTabs = Array.from(document.querySelectorAll('input[name="user-form-tab"]:checked'))
+        .map(el => el.value)
+        .filter(v => VALID_TAB_IDS.has(v));
+      if (id === 'usr-master' && !selectedTabs.includes('users')) {
+        selectedTabs.push('users');
+      }
+
+      if (!selectedTabs.length) {
+        alert('⚠️ Selecione pelo menos uma aba de acesso para o usuário.');
+        return;
+      }
+
       if (!pass || pass.length < 6) {
         alert('A senha deve conter no mínimo 6 caracteres.');
         return;
@@ -4492,6 +4769,11 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           u.pass = pass;
           u.role = role;
           u.allowedTech = allowedTech;
+          u.allowedTabs = selectedTabs;
+          if (currentUser && currentUser.id === u.id) {
+            currentUser = u;
+            localStorage.setItem('fleet_v9_current_user', JSON.stringify(u));
+          }
         }
       } else {
         if (usersData.some(x => x.username === username)) {
@@ -4504,20 +4786,31 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           username,
           pass,
           role,
-          allowedTech
+          allowedTech,
+          allowedTabs: selectedTabs
         });
       }
+
+      const tabNames = selectedTabs.map(tid => (ALL_APP_TABS.find(t => t.id === tid)?.label || tid)).join(', ');
+      addHistoryLog({
+        action: 'GESTAO_USUARIO',
+        author: currentUser ? currentUser.name : 'Controlador Master',
+        details: `🔐 PERMISSÕES DE USUÁRIO SALVAS: ${name} (${username}) — Abas liberadas: ${tabNames}.`
+      });
 
       await saveUsersData();
       closeUserModal();
       renderUsersTable();
       populateLoginUserDropdown();
-      alert('✅ Usuário salvo com sucesso!');
+      updateUserHeaderBadge();
+      applyUserPermissions();
+      renderHistoryView();
+      alert('✅ Usuário e permissões de abas salvos e sincronizados na nuvem!');
     }
 
     async function deleteUser(id) {
-      if (!currentUser || currentUser.role !== 'MASTER') {
-        alert('🔒 Somente o Master pode excluir contas.');
+      if (!currentUser || !canUserAccessTab(currentUser, 'users')) {
+        alert('🔒 Sem permissão para excluir contas.');
         return;
       }
       if (id === 'usr-master') {
@@ -4537,7 +4830,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
 
     async function saveUsersData() {
       localStorage.setItem('fleet_v9_users', JSON.stringify(usersData));
-      await pushCloudData();
+      await pushCloudData({ forceUsers: true });
     }
 
     // =========================================================================
@@ -7063,6 +7356,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       setupMonthlyMatrixTooltip();
       setupMonthlyUploadDropzone();
       setupFleetImportDropzone();
+      applyUserPermissions();
 
       await fetchCloudData();
     }
