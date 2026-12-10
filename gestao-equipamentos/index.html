@@ -420,19 +420,134 @@ button.pt--x:hover { transform: scale(1.55); box-shadow: 0 0 0 4px rgba(255,255,
 .campo-ico .campo-input, .campo-ico select { padding-left: 42px; }
 .erro { padding: 10px 14px; border-radius: 12px; background: var(--st-desligada-bg); color: var(--critico); font-size: 13.5px; font-weight: 650; text-align: center; }
 
-/* ---------- Login ---------- */
-.login { position: fixed; inset: 0; z-index: 60; overflow: auto; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: var(--musgo-900); background-image: radial-gradient(900px 520px at 8% -10%, rgba(46,158,91,.35), transparent 60%), radial-gradient(700px 600px at 100% 110%, rgba(166,227,138,.14), transparent 60%); }
-.login__arte { position: relative; padding: 44px 52px; display: flex; flex-direction: column; color: #e6f3ea; min-height: 100vh; }
-.login__arte .marca { padding: 0; }
-.login__manchete { margin: auto 0 0; font-size: 52px; line-height: 1; font-weight: 800; font-stretch: 125%; letter-spacing: -.03em; color: #fff; max-width: 12ch; }
-.login__texto { margin: 16px 0 28px; color: #b5d0bf; font-size: 16px; max-width: 46ch; }
-.login__frota { display: flex; flex-wrap: wrap; gap: 6px; max-width: 560px; }
-.login__frota .pt { width: 14px; height: 14px; }
-.login__lado { display: grid; place-items: center; padding: 28px; }
-.login__cartao { width: min(420px, 100%); background: var(--aco-50); border-radius: 26px; padding: 34px 30px; box-shadow: var(--sombra-2); }
-.login__cartao h2 { margin: 0; font-size: 28px; font-weight: 800; font-stretch: 118%; letter-spacing: -.02em; }
-.login__cartao > p { margin: 6px 0 24px; color: var(--texto-2); }
-.login__pe { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--aco-200); font-size: 13px; color: var(--texto-3); }
+/* ---------- Login (Identidade Bioconverter) ---------- */
+.login {
+  position: fixed; inset: 0; z-index: 60; overflow: auto;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .95fr);
+  background: linear-gradient(135deg, #06181c 0%, #0a2527 44%, #0d2219 100%);
+  background-image:
+    radial-gradient(880px 560px at 6% 4%, rgba(34, 196, 220, .28), transparent 62%),
+    radial-gradient(640px 460px at 36% 96%, rgba(181, 204, 98, .18), transparent 60%),
+    radial-gradient(680px 580px at 94% 16%, rgba(34, 196, 220, .14), transparent 62%),
+    linear-gradient(135deg, #06181c 0%, #0a2527 44%, #0d2219 100%);
+}
+.login__bg-pattern {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; overflow: hidden; opacity: .9;
+}
+.login__arte {
+  position: relative; z-index: 1; padding: 44px 56px;
+  display: flex; flex-direction: column; color: #e8f5f6; min-height: 100vh;
+}
+.login__topo-marca {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.bio-logo {
+  display: inline-flex; align-items: center; gap: 12px;
+  text-decoration: none; user-select: none; line-height: 1;
+}
+.bio-logo__word { display: flex; flex-direction: column; }
+.bio-logo__main {
+  font-family: var(--fonte); font-weight: 700; font-size: 32px;
+  letter-spacing: -.035em; line-height: 1; display: inline-flex; align-items: baseline;
+}
+.bio-logo__bio { color: #26c6dc; }
+.bio-logo__conv { color: #ffffff; }
+.bio-logo__reg {
+  font-size: 11px; font-weight: 600; color: rgba(255,255,255,.78);
+  margin-left: 2px; transform: translateY(-13px); display: inline-block;
+}
+.bio-logo__sub {
+  font-size: 11.5px; font-weight: 500; letter-spacing: .015em;
+  color: #8be0ec; margin-top: 4px;
+}
+.bio-logo__mark { width: 44px; height: 47px; flex: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,.22)); }
+
+.bio-logo--card { gap: 10px; justify-content: center; }
+.bio-logo--card .bio-logo__main { font-size: 27px; }
+.bio-logo--card .bio-logo__bio { color: #19b6ce; }
+.bio-logo--card .bio-logo__conv { color: #24343a; }
+.bio-logo--card .bio-logo__reg { color: #5b6f76; font-size: 9.5px; transform: translateY(-11px); }
+.bio-logo--card .bio-logo__sub { color: #36aec2; font-size: 10.5px; margin-top: 3px; }
+.bio-logo--card .bio-logo__mark { width: 38px; height: 40px; filter: none; }
+
+.login__sistema-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(139, 224, 236, .22);
+  color: #cdeff3; font-size: 12.5px; font-weight: 600;
+  backdrop-filter: blur(8px);
+}
+.login__sistema-pill i {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #26c6dc; box-shadow: 0 0 10px #26c6dc; display: inline-block;
+}
+.login__kicker {
+  margin: auto 0 14px; display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: #b5cc62;
+}
+.login__kicker::before {
+  content: ""; width: 22px; height: 2px; border-radius: 2px; background: #26c6dc;
+}
+.login__manchete {
+  margin: 0; font-size: 52px; line-height: 1.02; font-weight: 800;
+  font-stretch: 120%; letter-spacing: -.03em; color: #fff; max-width: 13ch;
+}
+.login__manchete em {
+  font-style: normal;
+  background: linear-gradient(90deg, #5ce1f0 0%, #c8df78 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.login__texto { margin: 16px 0 22px; color: #b5d5d8; font-size: 16px; max-width: 48ch; }
+.login__pilares {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px;
+}
+.login__pilar {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border-radius: 10px;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .1);
+  color: #d7eff1; font-size: 12.5px; font-weight: 600;
+}
+.login__pilar i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.login__frota { display: flex; flex-wrap: wrap; gap: 5px; max-width: 560px; }
+.login__frota .pt, .login__frota .ponto {
+  display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+  background: rgba(38, 198, 220, .34);
+}
+.login__frota .ponto--alerta {
+  border-radius: 50%; background: #ff9d55;
+  box-shadow: 0 0 8px rgba(255, 157, 85, .75);
+}
+.login__lado { position: relative; z-index: 1; display: grid; place-items: center; padding: 28px; }
+.login__cartao {
+  position: relative; overflow: hidden;
+  width: min(432px, 100%); background: #ffffff;
+  border-radius: 26px; padding: 34px 32px 30px;
+  box-shadow: 0 28px 70px -20px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .14);
+}
+.login__cartao::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px;
+  background: linear-gradient(90deg, #22c4dc 0%, #b5cc62 55%, #1a4430 100%);
+}
+.login__cartao-marca {
+  display: flex; justify-content: center;
+  padding-bottom: 18px; margin-bottom: 20px;
+  border-bottom: 1px solid var(--aco-100);
+}
+.login__cartao h2 { margin: 0; font-size: 26px; font-weight: 800; font-stretch: 115%; letter-spacing: -.02em; color: #122629; }
+.login__cartao > p { margin: 5px 0 22px; color: var(--texto-2); font-size: 14.5px; }
+.login__cartao .btn--primario {
+  background: linear-gradient(135deg, #0f5660 0%, #1a4430 100%);
+  box-shadow: 0 10px 24px -10px rgba(15, 86, 96, .85);
+}
+.login__cartao .btn--primario:hover {
+  background: linear-gradient(135deg, #136874 0%, #21573d 100%);
+}
+.login__pe { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--aco-200); font-size: 12.5px; color: var(--texto-3); }
 
 /* ---------- Aviso ---------- */
 .aviso-toast { position: fixed; right: 26px; bottom: 24px; z-index: 50; display: flex; align-items: center; gap: 12px; max-width: 380px; padding: 12px 16px 12px 12px; border-radius: 16px; background: var(--musgo-800); color: #e6f3ea; box-shadow: var(--sombra-2); font-size: 13.5px; }
@@ -493,11 +608,15 @@ button.pt--x:hover { transform: scale(1.55); box-shadow: 0 0 0 4px rgba(255,255,
   .email__faixa .numero:nth-child(3) { box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
   .email__faixa .numero:nth-child(4) { box-shadow: inset 1px 0 0 rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.08); }
   .login { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; }
-  .login__arte { min-height: 0; padding: 24px 20px 26px; }
-  .login__manchete { margin-top: 36px; font-size: 34px; }
-  .login__texto { margin-bottom: 18px; font-size: 15px; }
-  .login__frota .pt { width: 10px; height: 10px; }
-  .login__lado { padding: 0 12px 24px; place-items: start center; }
+  .login__arte { min-height: 0; padding: 24px 20px 22px; }
+  .login__kicker { margin-top: 24px; }
+  .login__manchete { margin-top: 0; font-size: 34px; }
+  .login__texto { margin-bottom: 16px; font-size: 14.5px; }
+  .login__pilares { margin-bottom: 14px; }
+  .login__frota .pt, .login__frota .ponto { width: 8px; height: 8px; }
+  .bio-logo__main { font-size: 26px; }
+  .bio-logo__mark { width: 36px; height: 38px; }
+  .login__lado { padding: 0 12px 28px; place-items: start center; }
   .login__cartao { padding: 26px 20px; }
 }
 @media (max-width: 720px) {
@@ -1084,7 +1203,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
   </svg>
 
   <header class="topo-celular">
-    <div class="marca"><div class="marca__selo"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 5a11 11 0 1 1-9.5 5.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M4.6 5.4 6.5 10.5l5.1-1.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 22.5c-3.6-.4-5.6-3.4-4.6-7.4 3.9-.6 7.6-.2 9.6-3.3 1.3 5.3-.7 11-5 10.7Z" fill="#d7f5c5"/><path d="M13 21c1.6-2.6 3.6-4.3 6-5.6" stroke="#1c6b3f" stroke-width="1.4" stroke-linecap="round"/></svg></div><div class="marca__nome">Gestão de Equipamentos</div></div>
+    <div class="marca"><div class="marca__selo" style="background:linear-gradient(145deg,#0d3238,#092023);"><svg viewBox="0 0 64 68" fill="none" aria-hidden="true"><polygon points="32,4 43,15 32,26 21,15" fill="#FFFFFF"/><polygon points="16.5,19.5 27.5,30.5 16.5,41.5 5.5,30.5" fill="#B5CC62"/><polygon points="47.5,19.5 58.5,30.5 47.5,41.5 36.5,30.5" fill="#8B9FA4"/><path d="M32 34 C32 34 43 46 43 53.5 C43 59.6 38.1 64.5 32 64.5 C25.9 64.5 21 59.6 21 53.5 C21 46 32 34 32 34 Z" fill="#22C4DC"/></svg></div><div class="marca__nome"><span style="color:#26c6dc;">bio</span>converter</div></div>
     <div class="direita">
       <span class="nuvem__ponto" title="Sincronizado na nuvem"></span>
       <button class="botao-escuro" onclick="forceCloudSync()" title="Sincronizar agora"><svg class="ico" aria-hidden="true"><use href="#i-sync"/></svg></button>
@@ -1095,7 +1214,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
 
   <div class="app">
     <aside class="lateral">
-      <div class="marca"><div class="marca__selo"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 5a11 11 0 1 1-9.5 5.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M4.6 5.4 6.5 10.5l5.1-1.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 22.5c-3.6-.4-5.6-3.4-4.6-7.4 3.9-.6 7.6-.2 9.6-3.3 1.3 5.3-.7 11-5 10.7Z" fill="#d7f5c5"/><path d="M13 21c1.6-2.6 3.6-4.3 6-5.6" stroke="#1c6b3f" stroke-width="1.4" stroke-linecap="round"/></svg></div><div class="marca__nome">Gestão de Equipamentos<small>Brasil</small></div></div>
+      <div class="marca"><div class="marca__selo" style="background:linear-gradient(145deg,#0d3238,#092023);"><svg viewBox="0 0 64 68" fill="none" aria-hidden="true"><polygon points="32,4 43,15 32,26 21,15" fill="#FFFFFF"/><polygon points="16.5,19.5 27.5,30.5 16.5,41.5 5.5,30.5" fill="#B5CC62"/><polygon points="47.5,19.5 58.5,30.5 47.5,41.5 36.5,30.5" fill="#8B9FA4"/><path d="M32 34 C32 34 43 46 43 53.5 C43 59.6 38.1 64.5 32 64.5 C25.9 64.5 21 59.6 21 53.5 C21 46 32 34 32 34 Z" fill="#22C4DC"/></svg></div><div class="marca__nome"><span style="color:#26c6dc;">bio</span>converter<small>Assistência Técnica</small></div></div>
       <nav class="nav">
         <button id="btn-view-controller" data-view="controller" class="ativo" onclick="switchView('controller')" title="Painel"><svg class="ico" aria-hidden="true"><use href="#i-painel"/></svg><span>Painel</span><em class="contador contador-pendencias">0</em><i class="contador-ponto contador-pendencias-ponto"></i></button>
         <button id="btn-view-monthly" data-view="monthly" onclick="switchView('monthly')" title="Atendimentos Mensais"><svg class="ico" aria-hidden="true"><use href="#i-atendimentos"/></svg><span>Atendimentos Mensais</span><em class="contador contador--verde contador-mensal hidden">0%</em></button>
@@ -1736,16 +1855,70 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
 
   <!-- LOGIN -->
   <div id="login-modal" class="login">
+    <!-- Padrão geométrico sutil inspirado nos losangos da identidade Bioconverter -->
+    <svg class="login__bg-pattern" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke-width="1.5">
+        <rect x="112" y="130" width="160" height="160" rx="28" transform="rotate(45 192 210)" stroke="rgba(38,198,220,0.14)"/>
+        <rect x="255" y="195" width="110" height="110" rx="22" transform="rotate(45 310 250)" stroke="rgba(181,204,98,0.14)"/>
+        <rect x="520" y="65" width="140" height="140" rx="26" transform="rotate(45 590 135)" stroke="rgba(38,198,220,0.10)"/>
+        <rect x="440" y="250" width="190" height="190" rx="34" transform="rotate(45 535 345)" stroke="rgba(181,204,98,0.08)"/>
+        <rect x="980" y="610" width="210" height="210" rx="38" transform="rotate(45 1085 715)" stroke="rgba(38,198,220,0.10)"/>
+        <rect x="1185" y="90" width="150" height="150" rx="28" transform="rotate(45 1260 165)" stroke="rgba(181,204,98,0.10)"/>
+      </g>
+    </svg>
+
     <section class="login__arte">
-      <div class="marca"><div class="marca__selo"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 5a11 11 0 1 1-9.5 5.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M4.6 5.4 6.5 10.5l5.1-1.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 22.5c-3.6-.4-5.6-3.4-4.6-7.4 3.9-.6 7.6-.2 9.6-3.3 1.3 5.3-.7 11-5 10.7Z" fill="#d7f5c5"/><path d="M13 21c1.6-2.6 3.6-4.3 6-5.6" stroke="#1c6b3f" stroke-width="1.4" stroke-linecap="round"/></svg></div><div class="marca__nome">Gestão de Equipamentos<small>Brasil</small></div></div>
-      <h1 class="login__manchete">A frota inteira, num relance.</h1>
-      <p class="login__texto"><span id="login-total">144</span> equipamentos em <span id="login-ufs">12</span> estados, acompanhados por <span id="login-tecs">7</span> técnicos. O que está fora do normal aparece primeiro.</p>
+      <div class="login__topo-marca">
+        <div class="bio-logo" aria-label="Bioconverter - Biodigestor de resíduos alimentares">
+          <div class="bio-logo__word">
+            <span class="bio-logo__main">
+              <span class="bio-logo__bio">bio</span><span class="bio-logo__conv">converter</span><span class="bio-logo__reg">®</span>
+            </span>
+            <span class="bio-logo__sub">biodigestor de resíduos alimentares</span>
+          </div>
+          <svg class="bio-logo__mark" viewBox="0 0 64 68" fill="none" aria-hidden="true">
+            <polygon points="32,2.5 43,13.5 32,24.5 21,13.5" fill="#FFFFFF"/>
+            <polygon points="16.5,18 27.5,29 16.5,40 5.5,29" fill="#B5CC62"/>
+            <polygon points="47.5,18 58.5,29 47.5,40 36.5,29" fill="#8B9FA4"/>
+            <path d="M32 32.5 C32 32.5 43.2 44.8 43.2 52.8 C43.2 59.1 38.2 64.2 32 64.2 C25.8 64.2 20.8 59.1 20.8 52.8 C20.8 44.8 32 32.5 32 32.5 Z" fill="#22C4DC"/>
+          </svg>
+        </div>
+        <span class="login__sistema-pill"><i></i>Assistência Técnica • Brasil</span>
+      </div>
+
+      <span class="login__kicker">Painel de Controle da Frota</span>
+      <h1 class="login__manchete">A frota inteira, <em>num relance.</em></h1>
+      <p class="login__texto"><span id="login-total">145</span> equipamentos em <span id="login-ufs">12</span> estados, acompanhados por <span id="login-tecs">7</span> técnicos. O que está fora do normal aparece primeiro.</p>
+
+      <div class="login__pilares" aria-hidden="true">
+        <span class="login__pilar"><i style="background:#26c6dc;"></i>Gestão por exceção</span>
+        <span class="login__pilar"><i style="background:#b5cc62;"></i>Atendimentos mensais</span>
+        <span class="login__pilar"><i style="background:#60a5fa;"></i>Versões de software</span>
+      </div>
+
       <div class="login__frota" id="login-frota" aria-hidden="true"></div>
     </section>
+
     <section class="login__lado">
       <div class="login__cartao">
+        <div class="login__cartao-marca">
+          <div class="bio-logo bio-logo--card" aria-label="Bioconverter">
+            <div class="bio-logo__word">
+              <span class="bio-logo__main">
+                <span class="bio-logo__bio">bio</span><span class="bio-logo__conv">converter</span><span class="bio-logo__reg">®</span>
+              </span>
+              <span class="bio-logo__sub">biodigestor de resíduos alimentares</span>
+            </div>
+            <svg class="bio-logo__mark" viewBox="0 0 64 68" fill="none" aria-hidden="true">
+              <polygon points="32,2.5 43,13.5 32,24.5 21,13.5" fill="#2D3F44"/>
+              <polygon points="16.5,18 27.5,29 16.5,40 5.5,29" fill="#B5CC62"/>
+              <polygon points="47.5,18 58.5,29 47.5,40 36.5,29" fill="#8B9FA4"/>
+              <path d="M32 32.5 C32 32.5 43.2 44.8 43.2 52.8 C43.2 59.1 38.2 64.2 32 64.2 C25.8 64.2 20.8 59.1 20.8 52.8 C20.8 44.8 32 32.5 32 32.5 Z" fill="#1EBAD3"/>
+            </svg>
+          </div>
+        </div>
         <h2>Entrar</h2>
-        <p>Escolha seu usuário e digite a senha.</p>
+        <p>Escolha seu usuário e digite a senha para acessar o painel.</p>
         <form onsubmit="handleLoginSubmit(event)" class="form">
           <div>
             <label class="rotulo" for="login-user-select">Usuário</label>
