@@ -891,6 +891,88 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
   font-weight: 600;
 }
 
+/* ---------- Importador Técnico × Cliente (Todas as Telas) ---------- */
+.gaveta--larga { width: min(680px, calc(100vw - 24px)); }
+.fi-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.fi-stat {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--aco-200);
+  text-align: center;
+}
+.fi-stat b { display: block; font-size: 20px; font-weight: 800; line-height: 1.15; color: var(--texto); }
+.fi-stat span { display: block; font-size: 11.5px; color: var(--texto-2); margin-top: 2px; }
+.fi-stat--novo { background: #ecfdf5; border-color: #a7f3d0; }
+.fi-stat--novo b { color: #047857; }
+.fi-stat--mov { background: #eff6ff; border-color: #bfdbfe; }
+.fi-stat--mov b { color: #1d4ed8; }
+.fi-stat--rem { background: #fef2f2; border-color: #fecaca; }
+.fi-stat--rem b { color: #b91c1c; }
+.fi-tech-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fi-tech-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--aco-200);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--texto);
+}
+.fi-tech-chip b { color: var(--folha-escura); }
+.fi-warn-box {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.fi-ok-box {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.fi-diff-details {
+  background: #fff;
+  border: 1px solid var(--aco-200);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+}
+.fi-diff-details summary { font-weight: 700; cursor: pointer; color: var(--texto); }
+.fi-diff-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 190px;
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+}
+.fi-diff-list li {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--aco-50);
+  font-size: 12px;
+}
+@media (max-width: 720px) {
+  .gaveta--larga { width: 100%; }
+  .fi-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
   </style>
 </head>
 <body>
@@ -963,6 +1045,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         <div class="topo">
           <div><h1>Painel</h1><p>Gestão por exceção: <span id="header-total-count">144</span> equipamentos, <span id="header-tec-count">7</span> técnicos. Aqui aparece só o que tem pendência.</p></div>
           <div class="topo__acoes">
+            <button type="button" class="btn btn--claro so-master-acao" onclick="openFleetImportModal()" title="Subir nova planilha ou colar relação Técnico × Cliente para atualizar todas as telas"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Atualizar Técnico × Cliente</button>
             <button class="btn btn--primario" onclick="switchView('mobile')"><svg class="ico" aria-hidden="true"><use href="#i-mais"/></svg>+ Nova Ocorrência</button>
             <button class="btn btn--claro" onclick="switchView('mobile')"><svg class="ico" aria-hidden="true"><use href="#i-celular"/></svg>Registrar pelo campo</button>
           </div>
@@ -1188,6 +1271,9 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
             <p>Cadastro e gestão de equipamentos: <span id="machines-catalog-total-count">144</span> máquinas ativas na frota. Edite dados ou cadastre novas.</p>
           </div>
           <div class="topo__acoes">
+            <button type="button" class="btn btn--claro so-master-acao" onclick="openFleetImportModal()" title="Importar ou atualizar lista completa de Técnico × Cliente">
+              <svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Atualizar Técnico × Cliente
+            </button>
             <button id="btn-new-machine" class="btn btn--primario so-master-acao" onclick="openCreateMachineModal()">
               <svg class="ico" aria-hidden="true"><use href="#i-mais"/></svg>Cadastrar nova máquina
             </button>
@@ -1800,6 +1886,98 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       <div class="gaveta__corpo" id="mt-modal-body"></div>
       <div class="gaveta__pe">
         <button type="button" class="btn btn--claro" onclick="closeMonthlyModal()" style="flex:1;">Fechar</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- GAVETA: IMPORTAR / ATUALIZAR RELAÇÃO TÉCNICO × CLIENTE (TODAS AS TELAS) -->
+  <div id="modal-fleet-import" class="hidden">
+    <div class="veu" onclick="closeFleetImportModal()"></div>
+    <aside class="gaveta gaveta--larga" role="dialog" aria-modal="true" aria-labelledby="fi-modal-title">
+      <div class="gaveta__cabeca">
+        <div class="gaveta__topo">
+          <div style="min-width:0">
+            <h2 id="fi-modal-title">Atualizar Técnico × Cliente</h2>
+            <div class="oc__meta"><span>Sincroniza automaticamente <b>Painel, Atendimentos Mensais, Campo, Máquinas, Software e Usuários</b></span></div>
+          </div>
+          <button type="button" class="icone-btn" onclick="closeFleetImportModal()" title="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+
+      <div class="gaveta__corpo">
+        <!-- OPÇÃO 1: ARQUIVO EXCEL / CSV -->
+        <div class="bloco">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+            <h4 style="margin:0;">1. Subir planilha (Excel ou CSV)</h4>
+            <button type="button" class="btn btn--claro btn--sm" onclick="exportCurrentCatalogCSV()" title="Baixar base atual em CSV para editar no Excel">
+              <svg class="ico ico--sm" aria-hidden="true"><use href="#i-baixar"/></svg>Baixar base atual (CSV)
+            </button>
+          </div>
+          <input type="file" id="fi-file-input" class="hidden" accept=".xlsx,.xls,.csv,.txt,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="handleFleetFileSelect(event)">
+          <div id="fi-upload-zone" class="mt-upload-zone" role="button" tabindex="0" onclick="document.getElementById('fi-file-input').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('fi-file-input').click();}">
+            <div class="mt-upload-zone__ico"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg></div>
+            <div class="mt-upload-zone__txt">
+              <b id="fi-file-label">Arraste sua planilha aqui ou clique para selecionar</b>
+              <small>Aceita <b>.XLSX</b>, <b>.XLS</b>, <b>.CSV</b> ou <b>.TXT</b> — em formato agrupado por técnico ou em colunas (Técnico, Cliente, Código, EQP, UF).</small>
+            </div>
+            <button type="button" class="btn btn--primario btn--sm" onclick="event.stopPropagation(); document.getElementById('fi-file-input').click()">Selecionar arquivo</button>
+          </div>
+        </div>
+
+        <!-- OPÇÃO 2: COLAR DIRETO DO EXCEL -->
+        <div class="bloco">
+          <h4>2. Ou cole a lista direto do Excel / WhatsApp</h4>
+          <textarea id="fi-paste-input" class="campo-texto" rows="5" placeholder="Cole aqui a relação agrupada por técnico:&#10;Técnico Anderson&#10;GUAI-CARREFOUR	241	119&#10;STO - YAZAKI	345	72&#10;&#10;Ou tabela com colunas: Técnico ; Cliente ; Código ; EQP ; UF"></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
+            <small style="color:var(--texto-3);">Você pode colar exatamente no mesmo formato que envia no chat.</small>
+            <button type="button" class="btn btn--claro btn--sm" onclick="analyzeFleetPastedText()">
+              <svg class="ico ico--sm" aria-hidden="true"><use href="#i-busca"/></svg>Analisar lista colada
+            </button>
+          </div>
+        </div>
+
+        <!-- ERRO DE LEITURA -->
+        <div id="fi-error-box" class="erro hidden"></div>
+
+        <!-- PRÉ-VISUALIZAÇÃO ANTES DE APLICAR -->
+        <div id="fi-preview-section" class="bloco hidden" style="display:grid; gap:12px;">
+          <h4 style="margin:0;">Prévia da atualização (confira antes de aplicar)</h4>
+
+          <div class="fi-summary-grid">
+            <div class="fi-stat"><b id="fi-prev-total">0</b><span>equipamentos</span></div>
+            <div class="fi-stat fi-stat--novo"><b id="fi-prev-added">0</b><span>novos</span></div>
+            <div class="fi-stat fi-stat--mov"><b id="fi-prev-moved">0</b><span>alterados / transferidos</span></div>
+            <div class="fi-stat fi-stat--rem"><b id="fi-prev-removed">0</b><span>removidos</span></div>
+          </div>
+
+          <div>
+            <small style="color:var(--texto-2); font-weight:600;">Distribuição por técnico (<span id="fi-prev-tech-count">0</span> técnicos):</small>
+            <div id="fi-prev-tech-chips" class="fi-tech-chips"></div>
+          </div>
+
+          <div id="fi-prev-warnings" class="fi-warn-box hidden"></div>
+
+          <div class="fi-ok-box">
+            <b>Proteção de dados ativa:</b> todas as <b>ocorrências abertas</b>, <b>bolinhas azuis de Software</b> e <b>OMs de Atendimentos Mensais</b> são preservadas e acompanhadas automaticamente pelo novo técnico de cada equipamento.
+          </div>
+
+          <details id="fi-diff-details" class="fi-diff-details">
+            <summary id="fi-diff-summary">Ver detalhes das alterações</summary>
+            <ul id="fi-diff-list" class="fi-diff-list"></ul>
+          </details>
+
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--texto); cursor:pointer;">
+            <input type="checkbox" id="fi-auto-create-users" checked style="width:16px; height:16px; accent-color:var(--folha);">
+            <span>Criar acesso de login automaticamente para técnicos novos (login: primeiro nome / senha: <code>nome123</code>)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="gaveta__pe">
+        <button type="button" class="btn btn--claro" onclick="closeFleetImportModal()">Cancelar</button>
+        <button type="button" id="fi-btn-apply" class="btn btn--primario" onclick="applyFleetImport()" disabled>
+          <svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>Aplicar em todas as telas e salvar na nuvem
+        </button>
       </div>
     </aside>
   </div>
@@ -2433,6 +2611,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       if (changed) {
         machinesData = newDataset;
         saveLocalCache();
+        syncAllTechnicianDropdowns();
         renderControllerView();
         renderMachinesCatalogView();
         renderSoftwareView();
@@ -2939,12 +3118,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       if (cur) clientSelect.value = cur;
     }
 
-    function renderTechBreakdown() {
-      const container = document.getElementById('tech-breakdown-list');
-      if (!container) return;
-      const currentTechVal = document.getElementById('filter-tech')?.value || 'all';
-
-      const ordemPadrao = [
+    function getActiveTechniciansOrdered() {
+      const preferred = [
         'Técnico Anderson',
         'Técnico Cauê',
         'Técnico Edson',
@@ -2953,10 +3128,71 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         'Técnico Antônio',
         'Técnico Otávio'
       ];
+      const present = new Set();
+      machinesData.forEach(m => { if (m.tech) present.add(m.tech); });
+      const ordered = preferred.filter(t => present.has(t));
+      const extras = Array.from(present).filter(t => !preferred.includes(t)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      return [...ordered, ...extras];
+    }
 
-      const tecnicosSet = new Set(ordemPadrao);
-      machinesData.forEach(m => { if (m.tech) tecnicosSet.add(m.tech); });
-      const tecnicos = Array.from(tecnicosSet);
+    function syncAllTechnicianDropdowns() {
+      const techs = getActiveTechniciansOrdered();
+      const countByTech = {};
+      const ufSet = new Set();
+      machinesData.forEach(m => {
+        if (m.tech) countByTech[m.tech] = (countByTech[m.tech] || 0) + 1;
+        if (m.state) ufSet.add(m.state);
+      });
+      const ufs = Array.from(ufSet).sort();
+
+      // 1. Painel: filtro de técnico e estado
+      const filterTech = document.getElementById('filter-tech');
+      if (filterTech) {
+        const cur = filterTech.value || 'all';
+        filterTech.innerHTML = '<option value="all">Todos</option>' +
+          techs.map(t => `<option value="${esc(t)}">${esc(t.replace(/^Técnico\s+/i, ''))}</option>`).join('');
+        filterTech.value = (cur === 'all' || techs.includes(cur)) ? cur : 'all';
+      }
+      const filterRegion = document.getElementById('filter-region');
+      if (filterRegion) {
+        const curUf = filterRegion.value || 'all';
+        filterRegion.innerHTML = '<option value="all">Todos</option>' +
+          ufs.map(uf => `<option value="${esc(uf)}">${esc(uf)}</option>`).join('');
+        filterRegion.value = (curUf === 'all' || ufs.includes(curUf)) ? curUf : 'all';
+      }
+
+      // 2. Campo (Mobile): seletor de técnico com contagem atualizada
+      const mobileTech = document.getElementById('mobile-tech-select');
+      if (mobileTech) {
+        const curMob = mobileTech.value || '';
+        mobileTech.innerHTML = '<option value="">Selecione o técnico</option>' +
+          techs.map(t => {
+            const c = countByTech[t] || 0;
+            return `<option value="${esc(t)}">${esc(t)} (${c} ${c === 1 ? 'equipamento' : 'equipamentos'})</option>`;
+          }).join('');
+        if (curMob && techs.includes(curMob)) mobileTech.value = curMob;
+      }
+
+      // 3. Modal Usuários: Equipamentos que vê
+      const userAllowed = document.getElementById('user-form-allowed');
+      if (userAllowed) {
+        const curAllow = userAllowed.value || 'all';
+        userAllowed.innerHTML = `<option value="all">Todos os ${machinesData.length} equipamentos (sem restrição)</option>` +
+          techs.map(t => `<option value="${esc(t)}">${esc(t)} (${countByTech[t] || 0})</option>`).join('');
+        userAllowed.value = (curAllow === 'all' || techs.includes(curAllow)) ? curAllow : 'all';
+      }
+
+      // 4. Tela de login e contadores globais
+      if (document.getElementById('login-total')) document.getElementById('login-total').textContent = machinesData.length;
+      if (document.getElementById('login-ufs')) document.getElementById('login-ufs').textContent = ufs.length;
+      if (document.getElementById('login-tecs')) document.getElementById('login-tecs').textContent = techs.length;
+    }
+
+    function renderTechBreakdown() {
+      const container = document.getElementById('tech-breakdown-list');
+      if (!container) return;
+      const currentTechVal = document.getElementById('filter-tech')?.value || 'all';
+      const tecnicos = getActiveTechniciansOrdered();
 
       container.innerHTML = tecnicos.map(techName => {
         const eqs = machinesData.filter(m => m.tech === techName);
@@ -3740,21 +3976,18 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       const formSelect = document.getElementById('machine-form-tech');
       if (!filterSelect && !formSelect) return;
 
-      const techSet = new Set();
-      machinesData.forEach(m => { if (m.tech) techSet.add(m.tech); });
-      ['Técnico Anderson', 'Técnico Cauê', 'Técnico Edson', 'Técnico Francisco', 'Técnico Bruno', 'Técnico Antônio', 'Técnico Otávio'].forEach(t => techSet.add(t));
-      const sortedTechs = Array.from(techSet).sort();
+      const sortedTechs = getActiveTechniciansOrdered();
 
       if (filterSelect) {
         const curVal = filterSelect.value || 'all';
         filterSelect.innerHTML = '<option value="all">Todos os técnicos</option>' +
-          sortedTechs.map(t => `<option value="${t}">${t}</option>`).join('');
-        if (sortedTechs.includes(curVal)) filterSelect.value = curVal;
+          sortedTechs.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+        filterSelect.value = (curVal === 'all' || sortedTechs.includes(curVal)) ? curVal : 'all';
       }
 
       if (formSelect) {
         const curFormVal = formSelect.value;
-        formSelect.innerHTML = sortedTechs.map(t => `<option value="${t}">${t}</option>`).join('');
+        formSelect.innerHTML = sortedTechs.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
         if (curFormVal && sortedTechs.includes(curFormVal)) formSelect.value = curFormVal;
       }
     }
@@ -4055,11 +4288,13 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       saveLocalCache();
       await pushCloudData({ directChanges, deletions, softwareChanges });
 
+      syncAllTechnicianDropdowns();
       populateMachineTechFilter();
       populateClientFilterOptions();
       renderTechBreakdown();
       renderMachinesCatalogView();
       renderSoftwareView();
+      if (typeof renderMonthlyView === 'function') renderMonthlyView();
       renderControllerView();
       renderEmailPreview();
 
@@ -4110,11 +4345,13 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       saveLocalCache();
       await pushCloudData();
 
+      syncAllTechnicianDropdowns();
       populateMachineTechFilter();
       populateClientFilterOptions();
       renderTechBreakdown();
       renderMachinesCatalogView();
       renderSoftwareView();
+      if (typeof renderMonthlyView === 'function') renderMonthlyView();
       renderControllerView();
       renderEmailPreview();
 
@@ -4446,34 +4683,24 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       const techSel = document.getElementById('sw-filter-tech');
       const ufSel = document.getElementById('sw-filter-region');
 
-      const ordemPadrao = [
-        'Técnico Anderson',
-        'Técnico Cauê',
-        'Técnico Edson',
-        'Técnico Francisco',
-        'Técnico Bruno',
-        'Técnico Antônio',
-        'Técnico Otávio'
-      ];
-      const techSet = new Set(ordemPadrao);
+      const techs = getActiveTechniciansOrdered();
       const ufSet = new Set();
       machinesData.forEach(m => {
-        if (m.tech) techSet.add(m.tech);
         if (m.state) ufSet.add(m.state);
       });
 
       if (techSel) {
         const cur = techSel.value || 'all';
         techSel.innerHTML = '<option value="all">Todos</option>' +
-          Array.from(techSet).map(t => `<option value="${esc(t)}">${esc(t.replace('Técnico ', ''))}</option>`).join('');
-        if (cur === 'all' || techSet.has(cur)) techSel.value = cur;
+          techs.map(t => `<option value="${esc(t)}">${esc(t.replace(/^Técnico\s+/i, ''))}</option>`).join('');
+        techSel.value = (cur === 'all' || techs.includes(cur)) ? cur : 'all';
       }
 
       if (ufSel) {
         const curUf = ufSel.value || 'all';
         ufSel.innerHTML = '<option value="all">Todos</option>' +
           Array.from(ufSet).sort().map(uf => `<option value="${esc(uf)}">${esc(uf)}</option>`).join('');
-        if (curUf === 'all' || ufSet.has(curUf)) ufSel.value = curUf;
+        ufSel.value = (curUf === 'all' || ufSet.has(curUf)) ? curUf : 'all';
       }
     }
 
@@ -4522,19 +4749,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       const container = document.getElementById('sw-tech-breakdown-list');
       if (!container) return;
       const currentTechVal = document.getElementById('sw-filter-tech')?.value || 'all';
-
-      const ordemPadrao = [
-        'Técnico Anderson',
-        'Técnico Cauê',
-        'Técnico Edson',
-        'Técnico Francisco',
-        'Técnico Bruno',
-        'Técnico Antônio',
-        'Técnico Otávio'
-      ];
-      const tecnicosSet = new Set(ordemPadrao);
-      machinesData.forEach(m => { if (m.tech) tecnicosSet.add(m.tech); });
-      const tecnicos = Array.from(tecnicosSet);
+      const tecnicos = getActiveTechniciansOrdered();
 
       container.innerHTML = tecnicos.map(techName => {
         const eqs = machinesData.filter(m => m.tech === techName);
@@ -5292,28 +5507,23 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         monthSel.value = currentMonthlyKey;
       }
 
-      const ordemPadrao = [
-        'Técnico Anderson', 'Técnico Cauê', 'Técnico Edson',
-        'Técnico Francisco', 'Técnico Bruno', 'Técnico Antônio', 'Técnico Otávio'
-      ];
-      const techSet = new Set(ordemPadrao);
+      const techs = getActiveTechniciansOrdered();
       const ufSet = new Set();
       machinesData.forEach(m => {
-        if (m.tech) techSet.add(m.tech);
         if (m.state) ufSet.add(m.state);
       });
 
       if (techSel) {
         const cur = techSel.value || 'all';
         techSel.innerHTML = '<option value="all">Todos</option>' +
-          Array.from(techSet).map(t => `<option value="${esc(t)}">${esc(t.replace('Técnico ', ''))}</option>`).join('');
-        if (cur === 'all' || techSet.has(cur)) techSel.value = cur;
+          techs.map(t => `<option value="${esc(t)}">${esc(t.replace(/^Técnico\s+/i, ''))}</option>`).join('');
+        techSel.value = (cur === 'all' || techs.includes(cur)) ? cur : 'all';
       }
       if (ufSel) {
         const curUf = ufSel.value || 'all';
         ufSel.innerHTML = '<option value="all">Todos</option>' +
           Array.from(ufSet).sort().map(uf => `<option value="${esc(uf)}">${esc(uf)}</option>`).join('');
-        if (curUf === 'all' || ufSet.has(curUf)) ufSel.value = curUf;
+        ufSel.value = (curUf === 'all' || ufSet.has(curUf)) ? curUf : 'all';
       }
     }
 
@@ -5354,14 +5564,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       const container = document.getElementById('mt-tech-breakdown-list');
       if (!container) return;
       const currentTechVal = document.getElementById('mt-filter-tech')?.value || 'all';
-
-      const ordemPadrao = [
-        'Técnico Anderson', 'Técnico Cauê', 'Técnico Edson',
-        'Técnico Francisco', 'Técnico Bruno', 'Técnico Antônio', 'Técnico Otávio'
-      ];
-      const tecnicosSet = new Set(ordemPadrao);
-      machinesData.forEach(m => { if (m.tech) tecnicosSet.add(m.tech); });
-      const tecnicos = Array.from(tecnicosSet);
+      const tecnicos = getActiveTechniciansOrdered();
 
       container.innerHTML = tecnicos.map(techName => {
         const eqs = machinesData.filter(m => m.tech === techName);
@@ -6091,6 +6294,667 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     }
 
     // =========================================================================
+    // IMPORTADOR DIRETO DA RELAÇÃO TÉCNICO × CLIENTE (EXCEL / CSV / COLAGEM)
+    // =========================================================================
+
+    let pendingFleetImport = null;
+
+    function fiStripAccents(str) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function fiNormalizeClientKey(str) {
+      return fiStripAccents(String(str || '').trim().toUpperCase()).replace(/\s+/g, ' ');
+    }
+
+    function fiIsTechHeader(str) {
+      const s = fiStripAccents(String(str || '').trim()).toLowerCase();
+      return /^(tecnico|tec\.?)\s+[a-z]/.test(s);
+    }
+
+    function fiNormalizeTechName(raw) {
+      let s = String(raw || '').trim().replace(/\s+/g, ' ');
+      if (!s) return '';
+      s = s.replace(/^(t[eé]cnico|tec\.?)\s+/i, '').trim();
+      if (!s) return '';
+      const key = fiStripAccents(s).toLowerCase();
+      const canonical = {
+        'anderson': 'Técnico Anderson',
+        'caue': 'Técnico Cauê',
+        'edson': 'Técnico Edson',
+        'francisco': 'Técnico Francisco',
+        'bruno': 'Técnico Bruno',
+        'antonio': 'Técnico Antônio',
+        'otavio': 'Técnico Otávio',
+        'joao': 'Técnico João',
+        'leandro': 'Técnico Leandro',
+        'ricardo': 'Técnico Ricardo'
+      };
+      if (canonical[key]) return canonical[key];
+      const titled = s.split(' ').map(w => w ? (w[0].toUpperCase() + w.slice(1).toLowerCase()) : '').join(' ');
+      return `Técnico ${titled}`;
+    }
+
+    function fiIsValidUf(val) {
+      const u = String(val || '').trim().toUpperCase();
+      return /^(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/.test(u);
+    }
+
+    function fiIsNumericCode(val) {
+      const s = String(val ?? '').trim();
+      return /^\d{1,6}$/.test(s);
+    }
+
+    function openFleetImportModal() {
+      if (!currentUser || currentUser.role !== 'MASTER') {
+        alert('🔒 Apenas o Controlador Master pode atualizar a base completa de Técnico × Cliente.');
+        return;
+      }
+      pendingFleetImport = null;
+      const pasteEl = document.getElementById('fi-paste-input');
+      const fileEl = document.getElementById('fi-file-input');
+      const labelEl = document.getElementById('fi-file-label');
+      const errEl = document.getElementById('fi-error-box');
+      const prevEl = document.getElementById('fi-preview-section');
+      const applyBtn = document.getElementById('fi-btn-apply');
+
+      if (pasteEl) pasteEl.value = '';
+      if (fileEl) fileEl.value = '';
+      if (labelEl) labelEl.textContent = 'Arraste sua planilha aqui ou clique para selecionar';
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      if (prevEl) prevEl.classList.add('hidden');
+      if (applyBtn) applyBtn.disabled = true;
+
+      document.getElementById('modal-fleet-import').classList.remove('hidden');
+    }
+
+    function closeFleetImportModal() {
+      const modal = document.getElementById('modal-fleet-import');
+      if (modal) modal.classList.add('hidden');
+      pendingFleetImport = null;
+    }
+
+    function setupFleetImportDropzone() {
+      const zone = document.getElementById('fi-upload-zone');
+      if (!zone) return;
+      ['dragenter', 'dragover'].forEach(ev => {
+        zone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.add('dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        zone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          zone.classList.remove('dragover');
+        });
+      });
+      zone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer?.files;
+        if (files && files.length) processFleetFile(files[0]);
+      });
+    }
+
+    function exportCurrentCatalogCSV() {
+      const headers = ['Tecnico', 'Cliente', 'Codigo', 'EQP', 'UF'];
+      const rows = machinesData.map(m => [
+        `"${(m.tech || '').replace(/"/g, '""')}"`,
+        `"${(m.clientName || '').replace(/"/g, '""')}"`,
+        String(m.clientCode || ''),
+        String(m.equipNumber || ''),
+        m.state || 'SP'
+      ]);
+      const csv = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `base_tecnico_cliente_${new Date().toISOString().slice(0, 10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function showFleetImportError(msg) {
+      const errEl = document.getElementById('fi-error-box');
+      const prevEl = document.getElementById('fi-preview-section');
+      const applyBtn = document.getElementById('fi-btn-apply');
+      pendingFleetImport = null;
+      if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+      if (prevEl) prevEl.classList.add('hidden');
+      if (applyBtn) applyBtn.disabled = true;
+    }
+
+    function handleFleetFileSelect(event) {
+      const file = event.target?.files?.[0];
+      if (file) processFleetFile(file);
+    }
+
+    function processFleetFile(file) {
+      const labelEl = document.getElementById('fi-file-label');
+      if (labelEl) labelEl.textContent = `Arquivo selecionado: ${file.name}`;
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+
+      if (ext === 'csv' || ext === 'txt' || ext === 'tsv') {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const text = String(ev.target.result || '');
+          const parsed = parseFleetFromText(text);
+          if (!parsed.length) {
+            showFleetImportError('Não foi possível identificar equipamentos nesse arquivo. Verifique se contém Técnico, Cliente, Código e número do EQP.');
+            return;
+          }
+          previewFleetImport(parsed, file.name);
+        };
+        reader.readAsText(file, 'UTF-8');
+        return;
+      }
+
+      if (typeof XLSX === 'undefined') {
+        showFleetImportError('Biblioteca de leitura de Excel ainda carregando. Aguarde alguns segundos ou salve a planilha em .CSV / cole o texto abaixo.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          let allParsed = [];
+          wb.SheetNames.forEach(sheetName => {
+            const ws = wb.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+            const defaultTech = fiIsTechHeader(sheetName) ? fiNormalizeTechName(sheetName) : '';
+            const fromSheet = parseFleetFromMatrix(rows, defaultTech);
+            allParsed = allParsed.concat(fromSheet);
+          });
+          if (!allParsed.length) {
+            showFleetImportError('Nenhum equipamento reconhecido na planilha Excel. Verifique se há colunas de Técnico, Cliente, Código e EQP (ou blocos agrupados por Técnico).');
+            return;
+          }
+          previewFleetImport(allParsed, file.name);
+        } catch (err) {
+          console.error('Fleet import XLSX error:', err);
+          showFleetImportError('Erro ao ler o arquivo Excel: ' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function analyzeFleetPastedText() {
+      const text = (document.getElementById('fi-paste-input')?.value || '').trim();
+      if (!text) {
+        showFleetImportError('Cole a lista de técnicos e equipamentos na caixa acima antes de analisar.');
+        return;
+      }
+      const parsed = parseFleetFromText(text);
+      if (!parsed.length) {
+        showFleetImportError('Não foi possível reconhecer equipamentos no texto colado. Confira se há o nome do Técnico e linhas com Cliente, Código e EQP.');
+        return;
+      }
+      previewFleetImport(parsed, 'Lista colada manualmente');
+    }
+
+    function parseFleetFromText(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const lines = clean.split('\n');
+      const matrix = [];
+
+      lines.forEach(rawLine => {
+        const trimmed = rawLine.trim();
+        if (!trimmed) { matrix.push([]); return; }
+        let cells;
+        if (trimmed.includes('\t')) {
+          cells = rawLine.split('\t').map(c => c.trim().replace(/^"(.*)"$/, '$1').trim());
+        } else if (trimmed.includes(';')) {
+          cells = rawLine.split(';').map(c => c.trim().replace(/^"(.*)"$/, '$1').trim());
+        } else if (trimmed.includes(',')) {
+          cells = rawLine.split(',').map(c => c.trim().replace(/^"(.*)"$/, '$1').trim());
+        } else if (fiIsTechHeader(trimmed)) {
+          cells = [trimmed];
+        } else {
+          // Suporta linhas coladas com espaços: "GUAI-CARREFOUR 241 119" ou "GUAI-CARREFOUR 241 119 SP"
+          const mUf = trimmed.match(/^(.+?)\s+(\d{1,6})\s+(\d{1,6})\s+([A-Za-z]{2})$/);
+          const mNoUf = trimmed.match(/^(.+?)\s+(\d{1,6})\s+(\d{1,6})$/);
+          if (mUf && fiIsValidUf(mUf[4])) {
+            cells = [mUf[1].trim(), mUf[2], mUf[3], mUf[4].toUpperCase()];
+          } else if (mNoUf) {
+            cells = [mNoUf[1].trim(), mNoUf[2], mNoUf[3]];
+          } else {
+            cells = [trimmed];
+          }
+        }
+        matrix.push(cells);
+      });
+
+      return parseFleetFromMatrix(matrix, '');
+    }
+
+    function parseFleetFromMatrix(rows, defaultTech) {
+      if (!Array.isArray(rows) || !rows.length) return [];
+
+      // 1) Tenta detectar modo TABELA com cabeçalho (Técnico | Cliente | Código | EQP | UF)
+      let headerIdx = -1;
+      let colMap = {};
+      for (let i = 0; i < Math.min(rows.length, 12); i++) {
+        const row = (rows[i] || []).map(c => fiStripAccents(String(c ?? '').trim()).toLowerCase());
+        const map = {};
+        row.forEach((cell, idx) => {
+          if (!cell) return;
+          if (/^(tecnico|responsavel|tec\.?)/.test(cell)) map.tech = idx;
+          else if (/^(cliente|unidade|nome|local)/.test(cell)) map.client = idx;
+          else if (/^(cod|codigo|cod\.?)/.test(cell)) map.code = idx;
+          else if (/^(eqp|equip|equipamento|n.? eqp|numero)/.test(cell)) map.eqp = idx;
+          else if (/^(uf|estado)/.test(cell)) map.uf = idx;
+        });
+        if (map.client !== undefined && map.code !== undefined && map.eqp !== undefined) {
+          headerIdx = i;
+          colMap = map;
+          break;
+        }
+      }
+
+      if (headerIdx !== -1) {
+        const items = [];
+        let lastTech = defaultTech || '';
+        for (let i = headerIdx + 1; i < rows.length; i++) {
+          const row = rows[i] || [];
+          const client = String(row[colMap.client] ?? '').trim();
+          const code = String(row[colMap.code] ?? '').trim();
+          const eqp = String(row[colMap.eqp] ?? '').trim();
+          const rawTech = colMap.tech !== undefined ? String(row[colMap.tech] ?? '').trim() : '';
+          const rawUf = colMap.uf !== undefined ? String(row[colMap.uf] ?? '').trim().toUpperCase() : '';
+
+          if (!client && !code && !eqp) continue;
+          if (rawTech) lastTech = fiNormalizeTechName(rawTech);
+          if (!client || !fiIsNumericCode(code) || !fiIsNumericCode(eqp)) continue;
+
+          items.push({
+            clientName: client,
+            clientCode: code,
+            equipNumber: eqp,
+            tech: lastTech || defaultTech || 'Técnico Sem Vínculo',
+            state: fiIsValidUf(rawUf) ? rawUf : ''
+          });
+        }
+        if (items.length) return items;
+      }
+
+      // 2) Modo AGRUPADO POR TÉCNICO (suporta blocos empilhados verticalmente OU lado a lado no Excel!)
+      const items = [];
+      const activeTechByCol = {};
+      let globalTech = defaultTech || '';
+
+      for (let r = 0; r < rows.length; r++) {
+        const row = (rows[r] || []).map(c => String(c ?? '').trim());
+        const nonEmptyIdx = [];
+        row.forEach((v, idx) => { if (v) nonEmptyIdx.push(idx); });
+        if (!nonEmptyIdx.length) continue;
+
+        // Verifica se há cabeçalhos de técnico nesta linha (pode haver mais de um lado a lado)
+        let rowHadOnlyTechHeaders = true;
+        nonEmptyIdx.forEach(cIdx => {
+          if (fiIsTechHeader(row[cIdx])) {
+            const norm = fiNormalizeTechName(row[cIdx]);
+            activeTechByCol[cIdx] = norm;
+            globalTech = norm;
+          } else {
+            rowHadOnlyTechHeaders = false;
+          }
+        });
+        if (rowHadOnlyTechHeaders) continue;
+
+        // Varre trios [Cliente, Código, EQP] (e opcional UF) na linha
+        let c = 0;
+        while (c < row.length) {
+          const v0 = row[c] || '';
+          const v1 = row[c + 1] || '';
+          const v2 = row[c + 2] || '';
+          const v3 = row[c + 3] || '';
+
+          if (v0 && !fiIsTechHeader(v0) && fiIsNumericCode(v1) && fiIsNumericCode(v2)) {
+            // Descobre qual técnico controla esta coluna (c mais próximo <= c, ou globalTech)
+            let techForCol = activeTechByCol[c];
+            if (!techForCol) {
+              const keys = Object.keys(activeTechByCol).map(Number).filter(k => k <= c && c - k <= 2).sort((a, b) => b - a);
+              techForCol = keys.length ? activeTechByCol[keys[0]] : globalTech;
+            }
+            const uf = fiIsValidUf(v3) ? v3.toUpperCase() : '';
+            items.push({
+              clientName: v0,
+              clientCode: v1,
+              equipNumber: v2,
+              tech: techForCol || defaultTech || 'Técnico Sem Vínculo',
+              state: uf
+            });
+            c += uf ? 4 : 3;
+            continue;
+          }
+          // Também aceita formato [Técnico, Cliente, Código, EQP, UF?] sem cabeçalho
+          if (v0 && v1 && fiIsNumericCode(v2) && fiIsNumericCode(v3)) {
+            const v4 = row[c + 4] || '';
+            const uf = fiIsValidUf(v4) ? v4.toUpperCase() : '';
+            items.push({
+              clientName: v1,
+              clientCode: v2,
+              equipNumber: v3,
+              tech: fiNormalizeTechName(v0),
+              state: uf
+            });
+            c += uf ? 5 : 4;
+            continue;
+          }
+          c++;
+        }
+      }
+
+      return items;
+    }
+
+    function previewFleetImport(rawItems, sourceLabel) {
+      const errEl = document.getElementById('fi-error-box');
+      if (errEl) errEl.classList.add('hidden');
+
+      const existingById = new Map();
+      const existingByClient = new Map();
+      machinesData.forEach(m => {
+        existingById.set(m.id, m);
+        const ck = fiNormalizeClientKey(m.clientName);
+        if (!existingByClient.has(ck)) existingByClient.set(ck, m);
+      });
+
+      // Resolve UFs e desambigua eventuais colisões de Código+EQP sem sobrescrever máquinas existentes
+      const baseIdCounts = {};
+      rawItems.forEach(item => {
+        const bid = `EQP-${item.clientCode}-${item.equipNumber}`;
+        baseIdCounts[bid] = (baseIdCounts[bid] || 0) + 1;
+      });
+
+      const usedIds = new Set();
+      const duplicateWarnings = [];
+      const resolved = rawItems.map(item => {
+        const baseId = `EQP-${item.clientCode}-${item.equipNumber}`;
+        const clientNorm = fiNormalizeClientKey(item.clientName);
+        const exactExisting = existingById.get(baseId);
+        const byNameExisting = existingByClient.get(clientNorm);
+
+        let finalId = baseId;
+        let customId = undefined;
+
+        if (baseIdCounts[baseId] > 1) {
+          // Se já existe uma máquina na base atual com este mesmo ID e mesmo cliente, ela mantém o ID limpo
+          const isOwnerOfPlainId = exactExisting && fiNormalizeClientKey(exactExisting.clientName) === clientNorm;
+          if (!isOwnerOfPlainId || usedIds.has(baseId)) {
+            const slug = fiStripAccents(item.clientName).replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase() || 'DUP';
+            finalId = `${baseId}-${slug}`;
+            let suffix = 2;
+            while (usedIds.has(finalId)) {
+              finalId = `${baseId}-${slug}${suffix++}`;
+            }
+            customId = finalId;
+            duplicateWarnings.push(`Código ${item.clientCode} / EQP ${item.equipNumber} apareceu duplicado (${item.clientName}) — mantido separado automaticamente para evitar conflito.`);
+          }
+        } else if (usedIds.has(finalId)) {
+          const slug = fiStripAccents(item.clientName).replace(/[^A-Za-z0-9]/g, '').slice(0, 6).toUpperCase() || 'DUP';
+          finalId = `${baseId}-${slug}`;
+          customId = finalId;
+        }
+        usedIds.add(finalId);
+
+        const matchOld = existingById.get(finalId) || byNameExisting || exactExisting || null;
+        const resolvedState = item.state || (matchOld && matchOld.state) || 'SP';
+
+        return {
+          id: finalId,
+          customId,
+          clientName: item.clientName,
+          clientCode: item.clientCode,
+          equipNumber: item.equipNumber,
+          tech: item.tech,
+          state: resolvedState,
+          matchedOldId: matchOld ? matchOld.id : null
+        };
+      });
+
+      // Calcula diff detalhado
+      const newIds = new Set(resolved.map(r => r.id));
+      const matchedOldIds = new Set(resolved.map(r => r.matchedOldId).filter(Boolean));
+      const added = [];
+      const moved = [];
+      const removed = [];
+      const activeOccWarnings = [];
+
+      resolved.forEach(r => {
+        const old = r.matchedOldId ? existingById.get(r.matchedOldId) : null;
+        if (!old) {
+          added.push(r);
+        } else {
+          const changes = [];
+          if (old.tech !== r.tech) changes.push(`${old.tech} → ${r.tech}`);
+          if (old.clientName !== r.clientName) changes.push(`Nome: ${old.clientName} → ${r.clientName}`);
+          if (old.clientCode !== r.clientCode || old.equipNumber !== r.equipNumber) {
+            changes.push(`Cód/EQP: ${old.clientCode}/${old.equipNumber} → ${r.clientCode}/${r.equipNumber}`);
+          }
+          if (changes.length) {
+            moved.push({ item: r, old, desc: changes.join(' • ') });
+          }
+        }
+      });
+
+      machinesData.forEach(m => {
+        if (!newIds.has(m.id) && !matchedOldIds.has(m.id)) {
+          removed.push(m);
+          if (m.status !== 'NORMAL') {
+            activeOccWarnings.push(`A máquina removida ${m.clientName} (EQP ${m.equipNumber}) possui uma ocorrência ativa (${m.status}).`);
+          }
+        }
+      });
+
+      // Contagem por técnico
+      const techCounts = new Map();
+      resolved.forEach(r => {
+        techCounts.set(r.tech, (techCounts.get(r.tech) || 0) + 1);
+      });
+
+      // Atualiza UI da prévia
+      document.getElementById('fi-prev-total').textContent = resolved.length;
+      document.getElementById('fi-prev-added').textContent = added.length;
+      document.getElementById('fi-prev-moved').textContent = moved.length;
+      document.getElementById('fi-prev-removed').textContent = removed.length;
+      document.getElementById('fi-prev-tech-count').textContent = techCounts.size;
+
+      const chipsEl = document.getElementById('fi-prev-tech-chips');
+      chipsEl.innerHTML = Array.from(techCounts.entries()).map(([t, c]) =>
+        `<span class="fi-tech-chip">${esc(t.replace(/^Técnico\s+/i, ''))} <b>${c}</b></span>`
+      ).join('');
+
+      const warnBox = document.getElementById('fi-prev-warnings');
+      const allWarnings = [...duplicateWarnings, ...activeOccWarnings];
+      if (allWarnings.length) {
+        warnBox.innerHTML = `<b>⚠️ Avisos detectados:</b><br>` + allWarnings.map(w => `• ${esc(w)}`).join('<br>');
+        warnBox.classList.remove('hidden');
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      const diffLines = [];
+      added.forEach(r => diffLines.push(`➕ <b>Novo:</b> ${esc(r.clientName)} (Cód. ${esc(r.clientCode)} / EQP ${esc(r.equipNumber)}) → ${esc(r.tech)}`));
+      moved.forEach(mv => diffLines.push(`🔄 <b>Alterado:</b> ${esc(mv.item.clientName)} (EQP ${esc(mv.item.equipNumber)}) — ${esc(mv.desc)}`));
+      removed.forEach(m => diffLines.push(`➖ <b>Removido:</b> ${esc(m.clientName)} (Cód. ${esc(m.clientCode)} / EQP ${esc(m.equipNumber)}) — era ${esc(m.tech)}`));
+
+      const diffSummary = document.getElementById('fi-diff-summary');
+      const diffList = document.getElementById('fi-diff-list');
+      if (diffLines.length) {
+        diffSummary.textContent = `Ver detalhes das ${diffLines.length} alterações detectadas`;
+        diffList.innerHTML = diffLines.map(l => `<li>${l}</li>`).join('');
+      } else {
+        diffSummary.textContent = 'Nenhuma diferença encontrada em relação à base atual';
+        diffList.innerHTML = '<li>Os equipamentos e técnicos desta lista já estão idênticos à base atual.</li>';
+      }
+
+      pendingFleetImport = { sourceLabel, resolved, added, moved, removed, techCounts };
+      document.getElementById('fi-preview-section').classList.remove('hidden');
+      document.getElementById('fi-btn-apply').disabled = false;
+    }
+
+    async function applyFleetImport() {
+      if (!pendingFleetImport || !pendingFleetImport.resolved.length) return;
+      if (!currentUser || currentUser.role !== 'MASTER') {
+        alert('🔒 Apenas o Controlador Master pode aplicar esta atualização.');
+        return;
+      }
+
+      const { sourceLabel, resolved, added, moved, removed, techCounts } = pendingFleetImport;
+      if (!confirm(`Confirmar atualização da base em TODAS as telas?\n\n• Total: ${resolved.length} equipamentos em ${techCounts.size} técnicos\n• Novos: ${added.length}\n• Alterados/transferidos: ${moved.length}\n• Removidos: ${removed.length}\n\nTodas as ocorrências ativas, marcações azuis de Software e OMs Mensais serão preservadas.`)) {
+        return;
+      }
+
+      const btn = document.getElementById('fi-btn-apply');
+      if (btn) btn.disabled = true;
+
+      try {
+        const oldById = new Map(machinesData.map(m => [m.id, m]));
+        const nowIso = new Date().toISOString();
+        const directChanges = [];
+        const deletions = [];
+        const softwareChanges = {};
+
+        // Constrói o novo machinesData preservando integralmente ocorrências ativas e migrando softwareUpdates
+        const nextMachines = resolved.map(r => {
+          const old = r.matchedOldId ? oldById.get(r.matchedOldId) : null;
+          const hadOcc = !!(old && old.status !== 'NORMAL');
+
+          if (old && old.id !== r.id) {
+            if (hadOcc) {
+              delete cloudSnapshot[old.id];
+              deletions.push(old.id);
+            }
+            if (softwareUpdatesData[old.id]) {
+              const movedSw = { ...softwareUpdatesData[old.id], savedAt: nowIso };
+              delete softwareUpdatesData[old.id];
+              softwareUpdatesData[r.id] = movedSw;
+              softwareChanges[old.id] = null;
+              softwareChanges[r.id] = movedSw;
+            }
+          }
+
+          const machineObj = {
+            id: r.id,
+            ...(r.customId ? { customId: r.customId } : {}),
+            clientCode: r.clientCode,
+            clientName: r.clientName,
+            equipNumber: r.equipNumber,
+            tech: r.tech,
+            state: r.state || 'SP',
+            status: hadOcc ? old.status : 'NORMAL',
+            issue: hadOcc ? old.issue : null,
+            reporter: hadOcc ? old.reporter : null,
+            reportedAt: hadOcc ? old.reportedAt : null,
+            actionStage: hadOcc ? (old.actionStage || 'REGISTRADO') : 'REGISTRADO',
+            actionNote: hadOcc ? (old.actionNote || '') : '',
+            lastActionAt: hadOcc ? old.lastActionAt : null,
+            lastUpdatedBy: hadOcc ? old.lastUpdatedBy : null,
+            updatedAt: hadOcc ? nowIso : undefined,
+            updates: hadOcc && Array.isArray(old.updates) ? old.updates : []
+          };
+
+          if (hadOcc && (old.tech !== r.tech || old.id !== r.id || old.clientName !== r.clientName)) {
+            directChanges.push(machineObj);
+          }
+
+          return machineObj;
+        });
+
+        // Remove da nuvem ocorrências de máquinas que foram removidas da base
+        removed.forEach(m => {
+          if (m.status !== 'NORMAL') {
+            delete cloudSnapshot[m.id];
+            deletions.push(m.id);
+          }
+        });
+
+        // Opcional: cria acesso de login para técnicos novos
+        const autoCreateUsers = document.getElementById('fi-auto-create-users')?.checked;
+        const createdUsers = [];
+        if (autoCreateUsers) {
+          Array.from(techCounts.keys()).forEach(techName => {
+            const exists = usersData.some(u => u.allowedTech === techName || fiNormalizeTechName(u.name) === techName);
+            if (!exists) {
+              const baseName = fiStripAccents(techName.replace(/^Técnico\s+/i, '')).toLowerCase().replace(/[^a-z0-9]/g, '');
+              if (baseName) {
+                let username = baseName;
+                let n = 2;
+                while (usersData.some(u => u.username === username)) { username = `${baseName}${n++}`; }
+                const newUser = {
+                  id: 'usr-' + username + '-' + Date.now().toString().slice(-4),
+                  name: techName,
+                  username,
+                  pass: `${baseName}123`,
+                  role: 'TECH',
+                  allowedTech: techName
+                };
+                usersData.push(newUser);
+                createdUsers.push(`${techName} (login: ${username} / senha: ${newUser.pass})`);
+              }
+            }
+          });
+          if (createdUsers.length) {
+            localStorage.setItem('fleet_v9_users', JSON.stringify(usersData));
+          }
+        }
+
+        machinesData = nextMachines;
+        saveCatalogList(machinesData.map(m => ({
+          clientName: m.clientName,
+          clientCode: m.clientCode,
+          equipNumber: m.equipNumber,
+          tech: m.tech,
+          state: m.state || 'SP',
+          ...(m.customId ? { customId: m.customId } : {})
+        })));
+        saveLocalCache();
+        if (Object.keys(softwareChanges).length) saveSoftwareLocalCache();
+
+        const authorName = currentUser ? currentUser.name : 'Controlador Master';
+        addHistoryLog({
+          action: 'GESTAO_USUARIO',
+          author: authorName,
+          details: `📤 BASE TÉCNICO × CLIENTE ATUALIZADA (${sourceLabel}) por ${authorName}: ${resolved.length} equipamentos em ${techCounts.size} técnicos (+${added.length} novos, ${moved.length} alterados, -${removed.length} removidos).`
+        });
+
+        await pushCloudData({ directChanges, deletions, softwareChanges });
+
+        // Atualiza TODAS as telas com paridade total
+        syncAllTechnicianDropdowns();
+        populateClientFilterOptions();
+        populateMachineTechFilter();
+        populateLoginUserDropdown();
+        renderUsersTable();
+        renderTechBreakdown();
+        renderControllerView();
+        renderMachinesCatalogView();
+        renderSoftwareView();
+        if (typeof renderMonthlyView === 'function') renderMonthlyView();
+        renderEmailPreview();
+        renderHistoryView();
+        renderMobileEquipList();
+
+        closeFleetImportModal();
+        let msg = `✅ Base atualizada com sucesso em todas as telas e sincronizada na nuvem!\n\n• ${resolved.length} equipamentos em ${techCounts.size} técnicos\n• Novos: ${added.length} | Alterados/transferidos: ${moved.length} | Removidos: ${removed.length}`;
+        if (createdUsers.length) {
+          msg += `\n\n👤 Acessos criados automaticamente:\n- ` + createdUsers.join('\n- ');
+        }
+        alert(msg);
+      } catch (err) {
+        console.error('Erro ao aplicar importação:', err);
+        alert('❌ Erro ao salvar a nova base: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
     // INICIALIZAÇÃO DO SISTEMA
     // =========================================================================
 
@@ -6133,6 +6997,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         saveMonthlyLocalCache();
       }
 
+      syncAllTechnicianDropdowns();
       populateClientFilterOptions();
       renderTechBreakdown();
       renderControllerView();
@@ -6148,6 +7013,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       setupSoftwareMatrixTooltip();
       setupMonthlyMatrixTooltip();
       setupMonthlyUploadDropzone();
+      setupFleetImportDropzone();
 
       await fetchCloudData();
     }
