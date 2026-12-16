@@ -1344,6 +1344,133 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
   color: #0f4c55; font-size: 13px; font-weight: 600;
   display: flex; align-items: center; gap: 10px;
 }
+
+/* ---------- Governança e Fluxo de Aprovação de Cards ---------- */
+.user-perms-grid {
+  display: grid;
+  gap: 8px;
+}
+.user-perm-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--aco-200);
+  background: #fff;
+  cursor: pointer;
+  transition: all .14s ease;
+}
+.user-perm-opt:hover { border-color: var(--aco-300); background: var(--aco-50); }
+.user-perm-opt input {
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  accent-color: var(--folha);
+  flex: none;
+  cursor: pointer;
+}
+.user-perm-opt:has(input:checked) {
+  border-color: var(--folha);
+  background: #e8f8fb;
+}
+.user-perm-opt.travado { opacity: .82; cursor: not-allowed; }
+.user-perm-opt b { display: block; font-size: 13px; color: var(--texto); }
+.user-perm-opt small { display: block; font-size: 11.5px; color: var(--texto-2); margin-top: 2px; line-height: 1.35; }
+.perm-pill-sec {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.perm-pill-sec--imp { background: #e0f2fe; color: #0369a1; }
+.perm-pill-sec--apr { background: #fef3c7; color: #92400e; }
+.aprovacao-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fffbeb;
+  border: 1.5px solid #f59e0b;
+  display: grid;
+  gap: 10px;
+}
+.aprovacao-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #92400e;
+}
+.aprovacao-item {
+  background: #fff;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+.aprovacao-item__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--texto-2);
+}
+.aprovacao-item__etapa {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11.5px;
+  font-weight: 700;
+  width: fit-content;
+}
+.aprovacao-item__etapa--baixa {
+  background: #dcfce7;
+  color: #166534;
+}
+.aprovacao-item__nota {
+  font-size: 13px;
+  color: var(--texto);
+  line-height: 1.45;
+  background: var(--aco-50);
+  padding: 8px 10px;
+  border-radius: 8px;
+  border-left: 3px solid #f59e0b;
+}
+.aprovacao-item__acoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.aprovacao-aviso-modal {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.btn--aprovar {
+  background: #16a34a;
+  color: #fff;
+}
+.btn--aprovar:hover { background: #15803d; }
 @media (max-width: 720px) {
   .gaveta--xl { width: 100%; }
   .lm-meta-grid { grid-template-columns: 1fr; }
@@ -1421,8 +1548,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         <div class="topo">
           <div><h1>Painel</h1><p>Gestão por exceção: <span id="header-total-count">144</span> equipamentos, <span id="header-tec-count">7</span> técnicos. Aqui aparece só o que tem pendência.</p></div>
           <div class="topo__acoes">
-            <button type="button" class="btn btn--claro" onclick="openLivroImportModal()" title="Importar relatório PDF do Livro Máquina (Stecsoft) mantendo a carteira de técnicos do sistema"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Importar Livro Máquina (PDF)</button>
-            <button type="button" class="btn btn--claro so-master-acao" onclick="openFleetImportModal()" title="Subir nova planilha ou colar relação Técnico × Cliente para atualizar todas as telas"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Atualizar Técnico × Cliente</button>
+            <button type="button" class="btn btn--claro so-importador-acao hidden" onclick="openLivroImportModal()" title="Importar relatório PDF do Livro Máquina (Stecsoft) mantendo a carteira de técnicos do sistema"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Importar Livro Máquina (PDF)</button>
+            <button type="button" class="btn btn--claro so-importador-acao hidden" onclick="openFleetImportModal()" title="Subir nova planilha ou colar relação Técnico × Cliente para atualizar todas as telas"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Atualizar Técnico × Cliente</button>
             <button class="btn btn--primario" onclick="switchView('mobile')"><svg class="ico" aria-hidden="true"><use href="#i-mais"/></svg>+ Nova Ocorrência</button>
             <button class="btn btn--claro" onclick="switchView('mobile')"><svg class="ico" aria-hidden="true"><use href="#i-celular"/></svg>Registrar pelo campo</button>
           </div>
@@ -1487,6 +1614,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
                   <option value="DESMOBILIZACAO">Desmobilização</option>
                   <option value="MOBILIZACAO">Mobilização</option>
                   <option value="ALARME">Histórico de alarme</option>
+                  <option value="PENDING_APPROVAL">Aguardando aprovação</option>
                 </select>
               </div>
               <div class="chips" id="status-chips"></div>
@@ -1620,7 +1748,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
               <select id="history-filter-action" onchange="renderHistoryView()" aria-label="Filtrar por tipo de ação">
                 <option value="all">Todas</option>
                 <option value="NOVA_OCORRENCIA">Nova ocorrência</option>
-                <option value="ATUALIZACAO_CONTROLADOR">Atualização do controlador</option>
+                <option value="SOLICITACAO_APROVACAO">Solicitação de aprovação</option>
+                <option value="ATUALIZACAO_CONTROLADOR">Atualização / validação do controlador</option>
                 <option value="EXCLUSAO">Exclusão de ocorrência</option>
                 <option value="BAIXA">Baixa / problema resolvido</option>
                 <option value="ATUALIZACAO_SOFTWARE">Atualização de software</option>
@@ -1648,7 +1777,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
             <p>Cadastro e gestão de equipamentos: <span id="machines-catalog-total-count">144</span> máquinas ativas na frota. Edite dados ou cadastre novas.</p>
           </div>
           <div class="topo__acoes">
-            <button type="button" class="btn btn--claro so-master-acao" onclick="openFleetImportModal()" title="Importar ou atualizar lista completa de Técnico × Cliente">
+            <button type="button" class="btn btn--claro so-importador-acao hidden" onclick="openFleetImportModal()" title="Importar ou atualizar lista completa de Técnico × Cliente">
               <svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Atualizar Técnico × Cliente
             </button>
             <button id="btn-new-machine" class="btn btn--primario so-master-acao" onclick="openCreateMachineModal()">
@@ -1821,7 +1950,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
                 <option value="2026-12">Dezembro/2026</option>
               </select>
             </label>
-            <button type="button" class="btn btn--primario" onclick="document.getElementById('mt-file-input').click()"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Importar planilha</button>
+            <button type="button" class="btn btn--primario so-importador-acao hidden" onclick="document.getElementById('mt-file-input').click()"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>Importar planilha</button>
             <button type="button" class="btn btn--claro" onclick="exportMonthlyCSV()"><svg class="ico" aria-hidden="true"><use href="#i-baixar"/></svg>Exportar CSV</button>
           </div>
         </div>
@@ -1865,7 +1994,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         </section>
 
         <!-- ÁREA DE UPLOAD DA PLANILHA DE OMs -->
-        <section class="mt-upload-card" aria-label="Importação de planilha de OMs encerradas">
+        <section class="mt-upload-card so-importador-acao hidden" aria-label="Importação de planilha de OMs encerradas">
           <input type="file" id="mt-file-input" class="hidden" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="handleMonthlyFileSelect(event)">
           <div id="mt-upload-zone" class="mt-upload-zone" role="button" tabindex="0" onclick="document.getElementById('mt-file-input').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('mt-file-input').click();}">
             <div class="mt-upload-zone__ico"><svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg></div>
@@ -1949,10 +2078,10 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           <div><h1>Usuários</h1><p>Quem acessa o sistema, quais equipamentos vê e quais abas do menu lateral cada usuário pode acessar.</p></div>
           <div class="topo__acoes"><button class="btn btn--primario" onclick="openCreateUserModal()"><svg class="ico" aria-hidden="true"><use href="#i-usuario-mais"/></svg>Novo usuário</button></div>
         </div>
-        <div class="nota-topo"><svg class="ico" aria-hidden="true"><use href="#i-cadeado"/></svg><div><b>Controle de acesso customizado por aba.</b> Clique em <b>Editar</b> em qualquer usuário para escolher exatamente quais abas do menu esquerdo ficam liberadas para ele e redefinir a senha quando necessário.</div></div>
+        <div class="nota-topo"><svg class="ico" aria-hidden="true"><use href="#i-cadeado"/></svg><div><b>Controle de acesso e governança por login.</b> Clique em <b>Editar</b> em qualquer usuário para escolher as abas liberadas, autorizar <b>importação de PDFs/planilhas</b> e definir quem pode <b>aprovar/validar as atualizações dos cards</b>.</div></div>
         <div class="tabela-cartao">
           <table class="tabela">
-            <thead><tr><th>Usuário</th><th>Login</th><th>Perfil</th><th>Equipamentos</th><th>Abas liberadas</th><th style="text-align:right">Ações</th></tr></thead>
+            <thead><tr><th>Usuário</th><th>Login</th><th>Perfil</th><th>Equipamentos</th><th>Abas e permissões</th><th style="text-align:right">Ações</th></tr></thead>
             <tbody id="users-table-body"></tbody>
           </table>
         </div>
@@ -1996,12 +2125,16 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
 
         <!-- BLOCO PARA DAR ANDAMENTO (QUANDO JÁ POSSUI OCORRÊNCIA ATIVA) -->
         <div id="modal-bloco-existente">
+          <div id="modal-pending-approvals-box" class="hidden" style="margin-bottom:14px;"></div>
           <div class="bloco">
             <h4>O que o técnico relatou</h4>
             <p id="modal-issue-desc" class="texto-oc">--</p>
             <div id="modal-reporter-info" class="quando"><span id="modal-reporter-text">--</span><span id="modal-last-update-text">--</span></div>
           </div>
           <div class="bloco" id="modal-andamento"><h4>Andamento</h4><ul id="modal-timeline" class="linha-tempo"></ul></div>
+          <div id="modal-approval-notice" class="aprovacao-aviso-modal hidden" style="margin-bottom:12px;">
+            🔒 <b>Validação obrigatória:</b> a atualização registrada aqui será enviada para <b>aprovação da conta Master</b> (ou conta autorizada) antes de alterar oficialmente o card.
+          </div>
           <div class="bloco">
             <h4>Nova etapa</h4>
             <div id="modal-etapas" class="etapas"></div>
@@ -2164,6 +2297,25 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           </div>
           <div id="user-form-tabs-grid" class="user-tabs-grid"></div>
           <small style="display:block; margin-top:6px; font-size:12px; color:var(--texto-3);">O usuário verá no menu esquerdo e no celular somente as abas marcadas acima.</small>
+        </div>
+        <div>
+          <span class="rotulo" style="margin-bottom:8px;">Permissões de segurança e validação</span>
+          <div class="user-perms-grid">
+            <label id="user-perm-import-lbl" class="user-perm-opt" for="user-form-can-import">
+              <input type="checkbox" id="user-form-can-import">
+              <div>
+                <b>Autorizar importação de arquivos (PDFs e Planilhas)</b>
+                <small>Libera carregar PDFs do Livro Máquina, atualizar planilha Técnico × Cliente e subir planilhas de Atendimentos Mensais.</small>
+              </div>
+            </label>
+            <label id="user-perm-approve-lbl" class="user-perm-opt" for="user-form-can-approve">
+              <input type="checkbox" id="user-form-can-approve">
+              <div>
+                <b>Autorizar validação / aprovação das atualizações dos cards</b>
+                <small>Permite aprovar ou reprovar o que os técnicos escreveram nos cards do Painel (e aplicar etapas diretamente sem fila de aprovação).</small>
+              </div>
+            </label>
+          </div>
         </div>
         <div class="acoes"><button type="button" class="btn btn--claro" onclick="closeUserModal()">Cancelar</button><button type="submit" class="btn btn--primario"><svg class="ico" aria-hidden="true"><use href="#i-ok"/></svg>Salvar usuário</button></div>
       </form>
@@ -2933,7 +3085,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
             timestamp: occ.reportedAt,
             stage: occ.actionStage,
             note: occ.actionNote || occ.issue
-          }] : []
+          }] : [],
+          pendingApprovals: []
         });
       });
       return list;
@@ -3005,10 +3158,13 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     let writeVersion = 0;
     let lastLocalWriteAt = 0;
 
+    let lastKnownPendingApprovalsCount = 0;
+
     function occFingerprint(m) {
       if (!m || m.status === 'NORMAL') return 'NORMAL';
       const updLen = Array.isArray(m.updates) ? m.updates.length : 0;
-      return JSON.stringify([m.status, m.issue, m.reporter, m.reportedAt, m.actionStage, m.actionNote, m.lastActionAt, m.lastUpdatedBy, updLen]);
+      const pendIds = Array.isArray(m.pendingApprovals) ? m.pendingApprovals.map(p => p.id).join(',') : '';
+      return JSON.stringify([m.status, m.issue, m.reporter, m.reportedAt, m.actionStage, m.actionNote, m.lastActionAt, m.lastUpdatedBy, updLen, pendIds]);
     }
 
     function applyCloudStore(store) {
@@ -3145,6 +3301,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           target.lastUpdatedBy = occ.lastUpdatedBy;
           target.updatedAt = occ.updatedAt;
           target.updates = Array.isArray(occ.updates) ? occ.updates : [];
+          target.pendingApprovals = Array.isArray(occ.pendingApprovals) ? occ.pendingApprovals : [];
           newSnapshot[target.id] = occFingerprint(target);
         }
       });
@@ -3158,10 +3315,14 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       });
 
       const newIssuesCount = newDataset.filter(m => m.status !== 'NORMAL').length;
+      const newPendingAprCount = newDataset.reduce((acc, m) => acc + (Array.isArray(m.pendingApprovals) ? m.pendingApprovals.length : 0), 0);
       if (lastKnownIssueCount !== 0 && newIssuesCount > lastKnownIssueCount) {
         showRealtimeToast('Nova ocorrência registrada na nuvem!');
+      } else if (lastKnownPendingApprovalsCount !== 0 && newPendingAprCount > lastKnownPendingApprovalsCount && canUserApproveUpdates(currentUser)) {
+        showRealtimeToast('Nova atualização de técnico aguardando aprovação!');
       }
       lastKnownIssueCount = newIssuesCount;
+      lastKnownPendingApprovalsCount = newPendingAprCount;
 
       if (changed) {
         machinesData = newDataset;
@@ -3545,6 +3706,18 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       return getUserAllowedTabs(user).includes(tabId);
     }
 
+    function canUserImportData(user) {
+      if (!user) return false;
+      if (user.role === 'MASTER' || user.id === 'usr-master') return true;
+      return user.canImportData === true;
+    }
+
+    function canUserApproveUpdates(user) {
+      if (!user) return false;
+      if (user.role === 'MASTER' || user.id === 'usr-master') return true;
+      return user.canApproveUpdates === true;
+    }
+
     function getCurrentVisibleViewName() {
       for (const t of ALL_APP_TABS) {
         const el = document.getElementById('view-' + t.id);
@@ -3559,11 +3732,16 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       const techSelect = document.getElementById('mobile-tech-select');
 
       const isMaster = !!(currentUser && currentUser.role === 'MASTER');
+      const canImport = canUserImportData(currentUser);
       const allowedTabs = getUserAllowedTabs(currentUser);
 
-      // Ações exclusivas de Master (excluir ocorrências, importar frota, criar/editar máquinas, resetar base)
+      // Ações exclusivas de Master (excluir ocorrências, criar/editar máquinas, resetar base)
       document.querySelectorAll('.so-master-acao').forEach(el => {
         el.classList.toggle('hidden', !isMaster);
+      });
+      // Ações de importação de arquivos (PDF Livro Máquina, planilhas Técnico × Cliente e OMs Mensais)
+      document.querySelectorAll('.so-importador-acao').forEach(el => {
+        el.classList.toggle('hidden', !canImport);
       });
       if (btnReset) btnReset.classList.toggle('hidden', !isMaster);
 
@@ -3937,10 +4115,16 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           ORDEM_ST.map(k => `<span style="--cor: var(--st-${ST_INFO[k].cls}-dk)"><i></i>${ST_INFO[k].nome}</span>`).join('');
       }
 
+      const pendingApprovalCount = abertas.filter(m => Array.isArray(m.pendingApprovals) && m.pendingApprovals.length > 0).length;
+
       const statusChips = document.getElementById('status-chips');
       if (statusChips) {
+        const aprChip = (pendingApprovalCount > 0 || statusVal === 'PENDING_APPROVAL')
+          ? `<button type="button" class="chip ${statusVal === 'PENDING_APPROVAL' ? 'ativo' : ''}" style="--cor: #f59e0b" onclick="filtrarStatus('PENDING_APPROVAL')"><i></i>⏳ Aguardando aprovação <b>${pendingApprovalCount}</b></button>`
+          : '';
         statusChips.innerHTML =
           `<button type="button" class="chip ${statusVal === 'all' ? 'ativo' : ''}" onclick="filtrarStatus('all')">Todos <b>${issuesCount}</b></button>` +
+          aprChip +
           ORDEM_ST.map(k => {
             const c = porStatus[k] || 0;
             return `<button type="button" class="chip ${statusVal === k ? 'ativo' : ''} ${c ? '' : 'vazio'}" style="--cor: var(--st-${ST_INFO[k].cls})" onclick="filtrarStatus('${k}')"><i></i>${ST_INFO[k].nome} <b>${c}</b></button>`;
@@ -3953,7 +4137,11 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         if (techVal !== 'all' && m.tech !== techVal) return false;
         if (regionVal !== 'all' && m.state !== regionVal) return false;
         if (clientVal !== 'all' && m.id !== clientVal) return false;
-        if (statusVal !== 'all' && m.status !== statusVal) return false;
+        if (statusVal === 'PENDING_APPROVAL') {
+          if (!Array.isArray(m.pendingApprovals) || m.pendingApprovals.length === 0) return false;
+        } else if (statusVal !== 'all' && m.status !== statusVal) {
+          return false;
+        }
         return true;
       });
 
@@ -4021,12 +4209,19 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           </details>
         ` : '';
 
+        const pendList = Array.isArray(m.pendingApprovals) ? m.pendingApprovals : [];
+        const pendBadge = pendList.length > 0
+          ? `<span class="selo" style="--bg:#fef3c7; --cor:#92400e;">⏳ ${pendList.length} ${pendList.length === 1 ? 'atualização pendente' : 'atualizações pendentes'}</span>`
+          : '';
+        const pendingApprovalHtml = pendList.length > 0 ? renderPendingApprovalsMarkup(m, false) : '';
+
         return `<article class="oc" style="${stVars(m.status)}">
           <div class="oc__info">
-            <div class="oc__linha1"><h3 class="oc__cliente">${esc(m.clientName)}</h3>${seloStatus(m.status)}</div>
+            <div class="oc__linha1"><h3 class="oc__cliente">${esc(m.clientName)}</h3>${seloStatus(m.status)}${pendBadge}</div>
             <div class="oc__meta">${meta}</div>
             <p class="oc__obs">${esc(m.issue || 'Sem descrição.')}</p>
             <div class="oc__etapa">${ic('etapa')}<div><b>${esc(etapa.nome)}</b>${m.actionNote ? `<q>${esc(m.actionNote)}</q>` : ''}</div></div>
+            ${pendingApprovalHtml}
             ${timelineHtml}
           </div>
           <div class="oc__tempo">
@@ -4228,6 +4423,43 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
 
       const isNormal = (status === 'NORMAL');
       const nowIso = new Date().toISOString();
+
+      // Se a máquina já tem ocorrência aberta e o usuário não tem permissão de aprovar, a baixa vai para validação do Master!
+      if (isNormal && m.status !== 'NORMAL' && !canUserApproveUpdates(currentUser)) {
+        if (!Array.isArray(m.pendingApprovals)) m.pendingApprovals = [];
+        m.pendingApprovals.unshift({
+          id: 'apr-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          proposedStage: 'RESOLVIDO',
+          note: notes,
+          author: authorName,
+          authorId: currentUser ? currentUser.id : '',
+          submittedAt: nowIso
+        });
+        m.updatedAt = nowIso;
+
+        addHistoryLog({
+          action: 'SOLICITACAO_APROVACAO',
+          author: authorName,
+          equipId: m.id,
+          clientName: m.clientName,
+          clientCode: m.clientCode,
+          equipNumber: m.equipNumber,
+          details: `⏳ BAIXA ENVIADA PARA APROVAÇÃO (via Campo) por ${authorName}: "${notes}"`
+        });
+
+        saveLocalCache();
+        await pushCloudData({ directChanges: [m] });
+
+        document.getElementById('mobile-notes').value = '';
+        deselecionarEquipamento();
+        renderControllerView();
+        renderMobileEquipList();
+        renderTechBreakdown();
+        renderHistoryView();
+        alert('⏳ Solicitação de baixa enviada para aprovação!\n\nA conta Master (ou conta autorizada) precisará validar o seu relato no Painel antes de encerrar o card.');
+        return;
+      }
+
       m.status = status;
       m.reporter = authorName;
       m.reportedAt = isNormal ? null : nowIso;
@@ -4326,11 +4558,32 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       } else {
         if (blocoNovaOc) blocoNovaOc.classList.add('hidden');
         if (blocoExistente) blocoExistente.classList.remove('hidden');
-        if (btnSalvarEtapa) btnSalvarEtapa.classList.remove('hidden');
+        if (btnSalvarEtapa) {
+          btnSalvarEtapa.classList.remove('hidden');
+          const canApprove = canUserApproveUpdates(currentUser);
+          btnSalvarEtapa.innerHTML = canApprove
+            ? `${ic('ok')}Salvar etapa`
+            : `${ic('enviar')}Enviar para aprovação`;
+        }
         if (btnCriarOc) btnCriarOc.classList.add('hidden');
         if (delBtn) {
           if (currentUser && currentUser.role === 'MASTER') delBtn.classList.remove('hidden');
           else delBtn.classList.add('hidden');
+        }
+
+        const aprNotice = document.getElementById('modal-approval-notice');
+        if (aprNotice) aprNotice.classList.toggle('hidden', canUserApproveUpdates(currentUser));
+
+        const modalPendBox = document.getElementById('modal-pending-approvals-box');
+        if (modalPendBox) {
+          const pendList = Array.isArray(m.pendingApprovals) ? m.pendingApprovals : [];
+          if (pendList.length > 0) {
+            modalPendBox.innerHTML = renderPendingApprovalsMarkup(m, true);
+            modalPendBox.classList.remove('hidden');
+          } else {
+            modalPendBox.innerHTML = '';
+            modalPendBox.classList.add('hidden');
+          }
         }
 
         document.getElementById('modal-issue-desc').textContent = m.issue || 'Sem descrição.';
@@ -4498,6 +4751,159 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       timeline.innerHTML = html;
     }
 
+    function renderPendingApprovalsMarkup(m, inModal) {
+      const list = Array.isArray(m.pendingApprovals) ? m.pendingApprovals : [];
+      if (!list.length) return '';
+      const canApprove = canUserApproveUpdates(currentUser);
+      return `
+        <div class="aprovacao-box">
+          <div class="aprovacao-box__head">
+            <span>⏳ Atualização aguardando aprovação (${list.length})</span>
+            <span style="font-weight:600; font-size:11.5px;">${canApprove ? 'Valide o relato do técnico abaixo' : 'Aguardando conta Master / autorizada'}</span>
+          </div>
+          ${list.map(p => {
+            const isBaixaProp = p.proposedStage === 'RESOLVIDO';
+            const etapaLabel = formatStageBadge(p.proposedStage);
+            return `
+              <div class="aprovacao-item">
+                <div class="aprovacao-item__meta">
+                  <b>👤 ${esc(p.author || 'Técnico')}</b>
+                  <span style="font-family:monospace;">${formatDateTime(p.submittedAt)}</span>
+                </div>
+                <span class="aprovacao-item__etapa ${isBaixaProp ? 'aprovacao-item__etapa--baixa' : ''}">
+                  ${isBaixaProp ? '✅ Solicitou baixa (Problema resolvido)' : 'Etapa proposta: ' + esc(etapaLabel)}
+                </span>
+                <div class="aprovacao-item__nota">"${esc(p.note || 'Sem observação adicional.')}"</div>
+                ${canApprove ? `
+                  <div class="aprovacao-item__acoes">
+                    <button type="button" class="btn btn--aprovar btn--sm" onclick="event.stopPropagation(); approvePendingUpdate('${esc(m.id)}', '${esc(p.id)}')">
+                      ${ic('ok', 'ico--sm')}Aprovar e aplicar
+                    </button>
+                    <button type="button" class="btn btn--perigo btn--sm" onclick="event.stopPropagation(); rejectPendingUpdate('${esc(m.id)}', '${esc(p.id)}')">
+                      ${ic('x', 'ico--sm')}Reprovar
+                    </button>
+                  </div>
+                ` : `
+                  <div style="font-size:11.5px; color:#92400e; font-weight:600;">🔒 Aguardando validação para entrar oficialmente no card.</div>
+                `}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    async function approvePendingUpdate(equipId, approvalId) {
+      if (!canUserApproveUpdates(currentUser)) {
+        alert('🔒 Apenas a conta Master ou uma conta autorizada em Usuários pode aprovar atualizações.');
+        return;
+      }
+      const m = machinesData.find(x => x.id === equipId);
+      if (!m || !Array.isArray(m.pendingApprovals)) return;
+      const idx = m.pendingApprovals.findIndex(p => p.id === approvalId);
+      if (idx < 0) return;
+
+      const prop = m.pendingApprovals[idx];
+      const approverName = currentUser ? currentUser.name : 'Controlador Master';
+      const isBaixa = (prop.proposedStage === 'RESOLVIDO');
+      const nowIso = new Date().toISOString();
+
+      if (isBaixa && !confirm(`Aprovar a baixa solicitada por ${prop.author} para ${m.clientName} (EQP ${m.equipNumber})?\n\nRelato do técnico:\n"${prop.note}"\n\nO equipamento voltará para Operando Normal.`)) {
+        return;
+      }
+
+      m.pendingApprovals.splice(idx, 1);
+      if (!Array.isArray(m.updates)) m.updates = [];
+      m.updates.unshift({
+        author: `${prop.author} (aprovado por ${curto(approverName)})`,
+        timestamp: nowIso,
+        stage: prop.proposedStage,
+        note: prop.note
+      });
+
+      m.actionStage = prop.proposedStage;
+      m.actionNote = prop.note;
+      m.lastActionAt = nowIso;
+      m.lastUpdatedBy = `${curto(prop.author)} • Aprov. ${curto(approverName)}`;
+      m.updatedAt = nowIso;
+
+      addHistoryLog({
+        action: isBaixa ? 'BAIXA' : 'ATUALIZACAO_CONTROLADOR',
+        author: approverName,
+        equipId: m.id,
+        clientName: m.clientName,
+        clientCode: m.clientCode,
+        equipNumber: m.equipNumber,
+        details: isBaixa
+          ? `✅ BAIXA APROVADA por ${approverName} (enviada por ${prop.author}): "${prop.note}"`
+          : `✅ ATUALIZAÇÃO APROVADA por ${approverName} (enviada por ${prop.author}) — Etapa: ${formatStageBadge(prop.proposedStage)} | Relato: "${prop.note}"`
+      });
+
+      if (isBaixa) {
+        m.status = 'NORMAL';
+        m.issue = null;
+        m.actionStage = 'REGISTRADO';
+        m.actionNote = '';
+        m.pendingApprovals = [];
+        delete cloudSnapshot[m.id];
+      }
+
+      saveLocalCache();
+      await pushCloudData(isBaixa ? { directChanges: [m], deletions: [m.id] } : { directChanges: [m] });
+
+      if (currentEditingId === m.id) {
+        if (isBaixa) closeModal();
+        else openModal(m.id);
+      }
+      renderControllerView();
+      renderTechBreakdown();
+      renderMachinesCatalogView();
+      renderEmailPreview();
+      renderHistoryView();
+      showRealtimeToast(isBaixa
+        ? `Baixa aprovada! EQP ${m.equipNumber} (${m.clientName}) normalizado.`
+        : `Atualização de ${curto(prop.author)} aprovada em EQP ${m.equipNumber}!`);
+    }
+
+    async function rejectPendingUpdate(equipId, approvalId) {
+      if (!canUserApproveUpdates(currentUser)) {
+        alert('🔒 Apenas a conta Master ou uma conta autorizada pode reprovar atualizações.');
+        return;
+      }
+      const m = machinesData.find(x => x.id === equipId);
+      if (!m || !Array.isArray(m.pendingApprovals)) return;
+      const idx = m.pendingApprovals.findIndex(p => p.id === approvalId);
+      if (idx < 0) return;
+
+      const prop = m.pendingApprovals[idx];
+      const reason = prompt(`Reprovar atualização enviada por ${prop.author} em ${m.clientName} (EQP ${m.equipNumber})?\n\nInforme o motivo (opcional):`, '');
+      if (reason === null) return;
+
+      const approverName = currentUser ? currentUser.name : 'Controlador Master';
+      const nowIso = new Date().toISOString();
+
+      m.pendingApprovals.splice(idx, 1);
+      m.updatedAt = nowIso;
+
+      addHistoryLog({
+        action: 'ATUALIZACAO_CONTROLADOR',
+        author: approverName,
+        equipId: m.id,
+        clientName: m.clientName,
+        clientCode: m.clientCode,
+        equipNumber: m.equipNumber,
+        details: `❌ ATUALIZAÇÃO REPROVADA por ${approverName} (enviada por ${prop.author} — "${prop.note}")${reason.trim() ? ' | Motivo: ' + reason.trim() : ''}. Card mantido sem alteração.`
+      });
+
+      saveLocalCache();
+      await pushCloudData({ directChanges: [m] });
+
+      if (currentEditingId === m.id) openModal(m.id);
+      renderControllerView();
+      renderHistoryView();
+      showRealtimeToast(`Atualização de ${curto(prop.author)} reprovada; card mantido intacto.`);
+    }
+
     async function saveControllerAction() {
       if (!currentEditingId) return;
       const m = machinesData.find(x => x.id === currentEditingId);
@@ -4507,6 +4913,47 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       const newNote = document.getElementById('modal-action-note').value.trim();
       const authorName = currentUser ? currentUser.name : 'Controlador Master';
       const isBaixa = (newStage === 'RESOLVIDO');
+      const nowIso = new Date().toISOString();
+
+      // GOVERNANÇA: contas sem permissão de aprovação enviam a atualização para fila de validação do Master / conta autorizada
+      if (!canUserApproveUpdates(currentUser)) {
+        if (!newNote && newStage === (m.actionStage || 'REGISTRADO')) {
+          alert('⚠️ Escreva uma nota de acompanhamento ou selecione uma nova etapa para enviar para aprovação.');
+          document.getElementById('modal-action-note')?.focus();
+          return;
+        }
+        if (!Array.isArray(m.pendingApprovals)) m.pendingApprovals = [];
+        const proposalNote = newNote || (isBaixa ? 'Problema resolvido — solicitada baixa do card.' : `Etapa proposta: ${formatStageBadge(newStage)}.`);
+        m.pendingApprovals.unshift({
+          id: 'apr-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          proposedStage: newStage,
+          note: proposalNote,
+          author: authorName,
+          authorId: currentUser ? currentUser.id : '',
+          submittedAt: nowIso
+        });
+        m.updatedAt = nowIso;
+
+        addHistoryLog({
+          action: 'SOLICITACAO_APROVACAO',
+          author: authorName,
+          equipId: m.id,
+          clientName: m.clientName,
+          clientCode: m.clientCode,
+          equipNumber: m.equipNumber,
+          details: `⏳ ENVIADO PARA APROVAÇÃO por ${authorName} — Etapa proposta: ${formatStageBadge(newStage)} | Relato: "${proposalNote}"`
+        });
+
+        saveLocalCache();
+        await pushCloudData({ directChanges: [m] });
+
+        closeModal();
+        renderControllerView();
+        renderHistoryView();
+        showRealtimeToast('Atualização enviada para aprovação do Master!');
+        alert('⏳ Atualização enviada para aprovação!\n\nA sua nota foi registrada no card e aguarda validação da conta Master (ou conta autorizada) para ser aplicada oficialmente.');
+        return;
+      }
 
       addHistoryLog({
         action: isBaixa ? 'BAIXA' : 'ATUALIZACAO_CONTROLADOR',
@@ -4524,13 +4971,12 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       if (newNote || isBaixa) {
         m.updates.unshift({
           author: authorName,
-          timestamp: new Date().toISOString(),
+          timestamp: nowIso,
           stage: newStage,
           note: newNote || (isBaixa ? 'Problema resolvido, dada baixa.' : 'Etapa atualizada.')
         });
       }
 
-      const nowIso = new Date().toISOString();
       m.actionStage = newStage;
       m.actionNote = newNote;
       m.lastActionAt = nowIso;
@@ -5039,11 +5485,16 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     function renderUserTabsBadges(u) {
       const allowed = getUserAllowedTabs(u);
       const nonAdminCount = ALL_APP_TABS.filter(t => t.id !== 'users').length;
+      const secBadges = [];
+      if (canUserImportData(u)) secBadges.push('<span class="perm-pill-sec perm-pill-sec--imp" title="Pode importar PDFs Livro Máquina e planilhas">📤 Importar</span>');
+      if (canUserApproveUpdates(u)) secBadges.push('<span class="perm-pill-sec perm-pill-sec--apr" title="Pode validar e aprovar atualizações nos cards">✅ Aprovar</span>');
+      const secHtml = secBadges.length ? `<div class="user-tabs-pills" style="margin-top:4px;">${secBadges.join('')}</div>` : '';
+
       if (allowed.length === ALL_APP_TABS.length) {
-        return `<div class="user-tabs-pills"><span class="user-tab-pill user-tab-pill--all">Acesso total (${allowed.length} abas)</span></div>`;
+        return `<div class="user-tabs-pills"><span class="user-tab-pill user-tab-pill--all">Acesso total (${allowed.length} abas)</span></div>${secHtml}`;
       }
       if (allowed.length === nonAdminCount && !allowed.includes('users')) {
-        return `<div class="user-tabs-pills"><span class="user-tab-pill user-tab-pill--all">Todas operacionais (${allowed.length} abas)</span></div>`;
+        return `<div class="user-tabs-pills"><span class="user-tab-pill user-tab-pill--all">Todas operacionais (${allowed.length} abas)</span></div>${secHtml}`;
       }
       return `<div class="user-tabs-pills">` +
         allowed.map(id => {
@@ -5051,7 +5502,26 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           const shortLabel = t ? t.label.replace('Atendimentos Mensais', 'Mensal') : id;
           return `<span class="user-tab-pill">${esc(shortLabel)}</span>`;
         }).join('') +
-        `</div>`;
+        `</div>${secHtml}`;
+    }
+
+    function syncUserSecurityPermsUI(role, editingUserId, canImportVal, canApproveVal) {
+      const impChk = document.getElementById('user-form-can-import');
+      const aprChk = document.getElementById('user-form-can-approve');
+      const impLbl = document.getElementById('user-perm-import-lbl');
+      const aprLbl = document.getElementById('user-perm-approve-lbl');
+      const isMasterRole = (role === 'MASTER' || editingUserId === 'usr-master');
+
+      if (impChk) {
+        impChk.checked = isMasterRole ? true : !!canImportVal;
+        impChk.disabled = isMasterRole;
+      }
+      if (aprChk) {
+        aprChk.checked = isMasterRole ? true : !!canApproveVal;
+        aprChk.disabled = isMasterRole;
+      }
+      if (impLbl) impLbl.classList.toggle('travado', isMasterRole);
+      if (aprLbl) aprLbl.classList.toggle('travado', isMasterRole);
     }
 
     function renderUserTabsCheckboxes(selectedTabs, editingUserId) {
@@ -5097,11 +5567,15 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       // Ao cadastrar um novo usuário, ajusta o padrão de abas ao trocar o perfil (continuando editável)
       if (!editingId) {
         renderUserTabsCheckboxes(getDefaultTabsForRole(role), '');
+        syncUserSecurityPermsUI(role, '', role === 'MASTER', role === 'MASTER');
       } else {
         const usersChk = document.querySelector('input[name="user-form-tab"][value="users"]');
         if (usersChk && editingId !== 'usr-master' && role === 'MASTER') {
           usersChk.checked = true;
         }
+        const curImp = document.getElementById('user-form-can-import')?.checked;
+        const curApr = document.getElementById('user-form-can-approve')?.checked;
+        syncUserSecurityPermsUI(role, editingId, curImp, curApr);
       }
     }
 
@@ -5152,6 +5626,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       document.getElementById('user-form-role').value = 'TECH';
       document.getElementById('user-form-allowed').value = 'all';
       renderUserTabsCheckboxes(getDefaultTabsForRole('TECH'), '');
+      syncUserSecurityPermsUI('TECH', '', false, false);
       document.getElementById('modal-user-form').classList.remove('hidden');
     }
 
@@ -5168,6 +5643,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       const allowedSel = document.getElementById('user-form-allowed');
       if (allowedSel) allowedSel.value = u.allowedTech || 'all';
       renderUserTabsCheckboxes(getUserAllowedTabs(u), u.id);
+      syncUserSecurityPermsUI(u.role, u.id, canUserImportData(u), canUserApproveUpdates(u));
       document.getElementById('modal-user-form').classList.remove('hidden');
     }
 
@@ -5183,6 +5659,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       const pass = document.getElementById('user-form-pass').value.trim();
       const role = document.getElementById('user-form-role').value;
       const allowedTech = document.getElementById('user-form-allowed').value;
+      const canImportData = (role === 'MASTER' || id === 'usr-master') ? true : !!document.getElementById('user-form-can-import')?.checked;
+      const canApproveUpdates = (role === 'MASTER' || id === 'usr-master') ? true : !!document.getElementById('user-form-can-approve')?.checked;
 
       const selectedTabs = Array.from(document.querySelectorAll('input[name="user-form-tab"]:checked'))
         .map(el => el.value)
@@ -5210,6 +5688,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           u.role = role;
           u.allowedTech = allowedTech;
           u.allowedTabs = selectedTabs;
+          u.canImportData = canImportData;
+          u.canApproveUpdates = canApproveUpdates;
           if (currentUser && currentUser.id === u.id) {
             currentUser = u;
             localStorage.setItem('fleet_v9_current_user', JSON.stringify(u));
@@ -5227,15 +5707,20 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           pass,
           role,
           allowedTech,
-          allowedTabs: selectedTabs
+          allowedTabs: selectedTabs,
+          canImportData,
+          canApproveUpdates
         });
       }
 
       const tabNames = selectedTabs.map(tid => (ALL_APP_TABS.find(t => t.id === tid)?.label || tid)).join(', ');
+      const permNotes = [];
+      if (canImportData) permNotes.push('Importar PDFs/Planilhas');
+      if (canApproveUpdates) permNotes.push('Aprovar atualizações dos cards');
       addHistoryLog({
         action: 'GESTAO_USUARIO',
         author: currentUser ? currentUser.name : 'Controlador Master',
-        details: `🔐 PERMISSÕES DE USUÁRIO SALVAS: ${name} (${username}) — Abas liberadas: ${tabNames}.`
+        details: `🔐 PERMISSÕES DE USUÁRIO SALVAS: ${name} (${username}) — Abas: ${tabNames} | Autorizações: ${permNotes.length ? permNotes.join(', ') : 'Padrão (somente envio para aprovação)'}.`
       });
 
       await saveUsersData();
@@ -5244,8 +5729,9 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       populateLoginUserDropdown();
       updateUserHeaderBadge();
       applyUserPermissions();
+      renderControllerView();
       renderHistoryView();
-      alert('✅ Usuário e permissões de abas salvos e sincronizados na nuvem!');
+      alert('✅ Usuário e permissões de segurança salvos e sincronizados na nuvem!');
     }
 
     async function deleteUser(id) {
@@ -6977,6 +7463,11 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     }
 
     function handleMonthlyFileSelect(e) {
+      if (!canUserImportData(currentUser)) {
+        alert('🔒 Sua conta não tem permissão para importar planilhas de OMs. Solicite liberação ao Controlador Master.');
+        e.target.value = '';
+        return;
+      }
       const file = e.target.files && e.target.files[0];
       if (file) processMonthlyUploadedFile(file);
       e.target.value = '';
@@ -7000,6 +7491,10 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         });
       });
       zone.addEventListener('drop', e => {
+        if (!canUserImportData(currentUser)) {
+          alert('🔒 Sua conta não tem permissão para importar planilhas de OMs.');
+          return;
+        }
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
         if (file) processMonthlyUploadedFile(file);
       });
@@ -7160,8 +7655,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     }
 
     function openFleetImportModal() {
-      if (!currentUser || currentUser.role !== 'MASTER') {
-        alert('🔒 Apenas o Controlador Master pode atualizar a base completa de Técnico × Cliente.');
+      if (!canUserImportData(currentUser)) {
+        alert('🔒 Sua conta não tem permissão para importar ou atualizar a planilha Técnico × Cliente. Solicite liberação ao Controlador Master.');
         return;
       }
       pendingFleetImport = null;
@@ -7653,8 +8148,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
 
     async function applyFleetImport() {
       if (!pendingFleetImport || !pendingFleetImport.resolved.length) return;
-      if (!currentUser || currentUser.role !== 'MASTER') {
-        alert('🔒 Apenas o Controlador Master pode aplicar esta atualização.');
+      if (!canUserImportData(currentUser)) {
+        alert('🔒 Sua conta não tem permissão para aplicar esta importação.');
         return;
       }
 
@@ -7709,7 +8204,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
             lastActionAt: hadOcc ? old.lastActionAt : null,
             lastUpdatedBy: hadOcc ? old.lastUpdatedBy : null,
             updatedAt: hadOcc ? nowIso : undefined,
-            updates: hadOcc && Array.isArray(old.updates) ? old.updates : []
+            updates: hadOcc && Array.isArray(old.updates) ? old.updates : [],
+            pendingApprovals: hadOcc && Array.isArray(old.pendingApprovals) ? old.pendingApprovals : []
           };
 
           if (hadOcc && (old.tech !== r.tech || old.id !== r.id || old.clientName !== r.clientName)) {
@@ -7816,6 +8312,10 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     let livroImportFilesLabel = '';
 
     function openLivroImportModal() {
+      if (!canUserImportData(currentUser)) {
+        alert('🔒 Sua conta não tem permissão para importar PDFs do Livro Máquina. Solicite liberação ao Controlador Master.');
+        return;
+      }
       const modal = document.getElementById('modal-livro-import');
       if (!modal) return;
       modal.classList.remove('hidden');
@@ -8416,6 +8916,10 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     }
 
     async function applyLivroImport() {
+      if (!canUserImportData(currentUser)) {
+        alert('🔒 Sua conta não tem permissão para aplicar importações do Livro Máquina.');
+        return;
+      }
       const selected = livroImportItems.filter(x => x.selected && x.equipId);
       if (!selected.length) {
         alert('⚠️ Selecione pelo menos uma OM vinculada a um equipamento da frota.');
