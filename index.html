@@ -1959,7 +1959,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           <div class="frota__cabeca">
             <div>
               <p class="frota__rotulo" id="mt-frota-data">Atendimentos em Dezembro/2026</p>
-              <h2 class="frota__manchete" id="mt-frota-manchete"><em>0</em> unidades com preventiva</h2>
+              <h2 class="frota__manchete" id="mt-frota-manchete"><em>0</em> unidades visitadas</h2>
               <p class="frota__sub" id="mt-frota-sub">Cada bolinha representa um equipamento. Passe o mouse para ver as OMs encerradas ou clique para abrir o detalhe.</p>
             </div>
             <div class="numeros numeros--5">
@@ -1967,7 +1967,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
               <div class="numero numero--azul"><b id="mt-stat-both">0</b><span>prev. + corretiva</span></div>
               <div class="numero numero--laranja"><b id="mt-stat-corr">0</b><span>só corretiva</span></div>
               <div class="numero numero--critico"><b id="mt-stat-none">0</b><span id="mt-stat-none-lbl">sem visita</span></div>
-              <div class="numero numero--ok"><b id="mt-stat-pct">0%</b><span>meta preventiva</span></div>
+              <div class="numero numero--ok"><b id="mt-stat-pct">0%</b><span>unidades visitadas</span></div>
             </div>
           </div>
 
@@ -1985,7 +1985,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           <div class="legenda" id="mt-frota-legenda">
             <span style="--cor: #4ade80"><i style="background:#22c55e; box-shadow:0 0 8px #22c55e;"></i>Apenas Preventiva</span>
             <span style="--cor: #60a5fa"><i style="background:#3b82f6; box-shadow:0 0 8px #3b82f6;"></i>Preventiva + Corretiva</span>
-            <span style="--cor: #fb923c"><i style="background:#f97316; box-shadow:0 0 8px #f97316;"></i>Apenas Corretiva (falta preventiva)</span>
+            <span style="--cor: #fb923c"><i style="background:#f97316; box-shadow:0 0 8px #f97316;"></i>Apenas Corretiva (conta como visita)</span>
             <span style="--cor: #f87171"><i style="background:#ef4444; box-shadow:0 0 8px #ef4444;"></i>Sem visita nos últimos 10 dias</span>
             <span class="ok"><i></i>Aguardando visita no prazo</span>
             <span style="--cor: #c4b5fd"><i style="background:#a78bfa;"></i>Outros (Inst./Desmob.)</span>
@@ -2066,7 +2066,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           </div>
 
           <div class="coluna coluna--lado">
-            <section class="cartao"><h3>Cobertura preventiva por técnico</h3><div class="mt-tech-bar-list" id="mt-tech-bars"></div><p class="uf__nota" id="mt-tech-nota"></p></section>
+            <section class="cartao"><h3>Cobertura de visitas por técnico</h3><div class="mt-tech-bar-list" id="mt-tech-bars"></div><p class="uf__nota" id="mt-tech-nota"></p></section>
             <section class="cartao"><h3>Cobertura por estado</h3><div class="uf" id="mt-uf-list"></div><p class="uf__nota" id="mt-uf-nota"></p></section>
             <section class="cartao" id="mt-unmatched-card"><h3>OMs fora do catálogo / fábrica <span id="mt-unmatched-count" style="margin-left:auto; font-size:12px; color:var(--texto-3); font-weight:600;">0</span></h3><div id="mt-unmatched-list" style="display:grid; gap:8px;"></div></section>
           </div>
@@ -6771,7 +6771,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         else status = last10d ? 'ATRASADA_10D' : 'SEM_VISITA';
 
         counts[status]++;
-        statusByEquip.set(m.id, { status, oms: list, hasPrev, hasCorr, hasOutros });
+        statusByEquip.set(m.id, { status, oms: list, hasPrev, hasCorr, hasOutros, hasVisit: hasPrev || hasCorr });
       });
 
       return { entry, records, omsByEquip, statusByEquip, unmatched, counts, useSmart, last10d, reclassifiedCount };
@@ -6869,12 +6869,12 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         const eqs = machinesData.filter(m => m.tech === techName);
         if (!eqs.length) return '';
 
-        let prevTotal = 0;
+        let visitedTotal = 0;
         let redCount = 0;
         const pontos = eqs.map(m => {
           const info = state.statusByEquip.get(m.id);
           const meta = MT_STATUS_META[info.status] || MT_STATUS_META.SEM_VISITA;
-          if (info.hasPrev) prevTotal++;
+          if (info.hasPrev || info.hasCorr) visitedTotal++;
           if (info.status === 'ATRASADA_10D') redCount++;
 
           const omSummary = info.oms.map(o => `OM ${o.om} (${o._type} • ${o.encerrado || o.solicitado}): ${o.explicacao || o.tarefa}`).join(' || ');
@@ -6883,9 +6883,9 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           return `<button type="button" class="pt ${meta.dotCls}" title="${titleTxt}" aria-label="${titleTxt}" data-equip-id="${esc(m.id)}" data-client="${esc(m.clientName)}" data-eqp="${esc(m.equipNumber)}" data-status="${esc(info.status)}" data-om-count="${info.oms.length}" data-om-summary="${esc(omSummary)}" onclick="event.stopPropagation(); openMonthlyModal('${esc(m.id)}')"></button>`;
         }).join('');
 
-        const pct = Math.round((prevTotal / eqs.length) * 100);
-        const badgeCls = redCount > 0 ? 'mt-badge-pct--alerta' : (prevTotal === 0 ? 'mt-badge-pct--zero' : '');
-        const pctBadge = `<span class="mt-badge-pct ${badgeCls}">${prevTotal}/${eqs.length} (${pct}%)</span>`;
+        const pct = Math.round((visitedTotal / eqs.length) * 100);
+        const badgeCls = redCount > 0 ? 'mt-badge-pct--alerta' : (visitedTotal === 0 ? 'mt-badge-pct--zero' : '');
+        const pctBadge = `<span class="mt-badge-pct ${badgeCls}">${visitedTotal}/${eqs.length} (${pct}%)</span>`;
         const nomeCurto = techName.replace('Técnico ', '');
         const ativo = (currentTechVal === techName) ? 'ativo' : '';
 
@@ -6898,31 +6898,31 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     }
 
     function renderMonthlySidebars(state, techVal, regionVal) {
-      // 1. Cobertura por técnico
+      // 1. Cobertura de visitas por técnico (Preventiva e/ou Corretiva — 1 visita por unidade)
       const techBarsEl = document.getElementById('mt-tech-bars');
       const techNotaEl = document.getElementById('mt-tech-nota');
       if (techBarsEl) {
         const byTech = {};
         machinesData.forEach(m => {
           const t = m.tech || 'Sem técnico';
-          if (!byTech[t]) byTech[t] = { total: 0, prev: 0, corrOnly: 0 };
+          if (!byTech[t]) byTech[t] = { total: 0, visited: 0, corrOnly: 0 };
           byTech[t].total++;
           const st = state.statusByEquip.get(m.id);
-          if (st && st.hasPrev) byTech[t].prev++;
+          if (st && (st.hasPrev || st.hasCorr)) byTech[t].visited++;
           if (st && st.status === 'CORRETIVA') byTech[t].corrOnly++;
         });
-        const list = Object.entries(byTech).sort((a, b) => (b[1].prev / b[1].total) - (a[1].prev / a[1].total));
+        const list = Object.entries(byTech).sort((a, b) => (b[1].visited / b[1].total) - (a[1].visited / a[1].total));
         techBarsEl.innerHTML = list.map(([t, info]) => {
-          const pct = info.total ? Math.round((info.prev / info.total) * 100) : 0;
+          const pct = info.total ? Math.round((info.visited / info.total) * 100) : 0;
           const ativo = techVal === t ? 'ativo' : '';
-          return `<button type="button" class="mt-tech-bar ${ativo}" onclick="filtrarMensalTecnico('${esc(t)}')" title="${esc(t)}: ${info.prev} de ${info.total} com preventiva">
+          return `<button type="button" class="mt-tech-bar ${ativo}" onclick="filtrarMensalTecnico('${esc(t)}')" title="${esc(t)}: ${info.visited} de ${info.total} unidades visitadas (prev. ou corr.)">
             <b>${esc(t.replace('Técnico ', ''))}</b>
             <span class="uf__barra"><i style="width:${pct}%"></i></span>
-            <span>${info.prev}/${info.total} (${pct}%)</span>
+            <span>${info.visited}/${info.total} (${pct}%)</span>
           </button>`;
         }).join('');
         if (techNotaEl) {
-          techNotaEl.textContent = 'Percentual considera unidades com Preventiva concluída (bolinhas verdes e azuis).';
+          techNotaEl.textContent = 'Percentual considera unidades com ao menos 1 visita no mês — Preventiva e/ou Corretiva (bolinhas verdes, azuis e laranjas, contando 1 visita por unidade).';
         }
       }
 
@@ -6933,25 +6933,25 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         const ufs = {};
         machinesData.forEach(m => {
           const uf = m.state || 'SP';
-          if (!ufs[uf]) ufs[uf] = { total: 0, prev: 0 };
+          if (!ufs[uf]) ufs[uf] = { total: 0, visited: 0 };
           ufs[uf].total++;
           const st = state.statusByEquip.get(m.id);
-          if (st && st.hasPrev) ufs[uf].prev++;
+          if (st && (st.hasPrev || st.hasCorr)) ufs[uf].visited++;
         });
-        const keys = Object.keys(ufs).sort((a, b) => (ufs[b].prev / ufs[b].total) - (ufs[a].prev / ufs[a].total) || a.localeCompare(b));
+        const keys = Object.keys(ufs).sort((a, b) => (ufs[b].visited / ufs[b].total) - (ufs[a].visited / ufs[a].total) || a.localeCompare(b));
         ufEl.innerHTML = keys.map(uf => {
           const info = ufs[uf];
-          const pct = info.total ? Math.round((info.prev / info.total) * 100) : 0;
+          const pct = info.total ? Math.round((info.visited / info.total) * 100) : 0;
           const ativo = regionVal === uf ? 'ativo' : '';
           return `<button type="button" class="uf__linha ${ativo}" onclick="filtrarMensalEstado('${uf}')" title="Filtrar estado ${uf}">
             <b>${uf}</b>
             <span class="uf__barra"><i style="width:${pct}%"></i></span>
-            <span>${info.prev}/${info.total}</span>
+            <span>${info.visited}/${info.total}</span>
           </button>`;
         }).join('');
         if (ufNotaEl) {
-          const comPrev = keys.filter(k => ufs[k].prev > 0).length;
-          ufNotaEl.textContent = `${comPrev} de ${keys.length} estados já registraram preventivas em ${formatMonthLabel(currentMonthlyKey)}.`;
+          const comVisita = keys.filter(k => ufs[k].visited > 0).length;
+          ufNotaEl.textContent = `${comVisita} de ${keys.length} estados já registraram visitas (prev./corr.) em ${formatMonthLabel(currentMonthlyKey)}.`;
         }
       }
 
@@ -6984,8 +6984,9 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       const corrOnly = state.counts.CORRETIVA;
       const semVisita = state.counts.SEM_VISITA + state.counts.ATRASADA_10D;
       const outros = state.counts.OUTROS;
-      const prevCovered = prevOnly + prevCorr;
-      const pct = totalCount ? Math.round((prevCovered / totalCount) * 100) : 0;
+      // Conta 1 visita única por unidade que teve Preventiva, Prev.+Corretiva ou Só Corretiva no mês
+      const visitedUnits = prevOnly + prevCorr + corrOnly;
+      const pct = totalCount ? Math.round((visitedUnits / totalCount) * 100) : 0;
 
       // Atualiza badge na barra lateral esquerda
       document.querySelectorAll('.contador-mensal').forEach(el => {
@@ -7013,9 +7014,9 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
 
       const mancheteEl = document.getElementById('mt-frota-manchete');
       if (mancheteEl) {
-        mancheteEl.innerHTML = prevCovered === 0
-          ? 'Nenhuma <em>preventiva</em> registrada ainda'
-          : `<em>${prevCovered}</em> de ${totalCount} unidades com preventiva`;
+        mancheteEl.innerHTML = visitedUnits === 0
+          ? 'Nenhuma <em>visita</em> registrada ainda'
+          : `<em>${visitedUnits}</em> de ${totalCount} unidades visitadas`;
       }
 
       const subEl = document.getElementById('mt-frota-sub');
@@ -7023,10 +7024,10 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         const alertaTxt = state.last10d
           ? `Alerta vermelho ATIVO: ${semVisita} unidades ainda sem visita.`
           : `Faltam ${prog.daysLeft} dias para fechar o mês • alerta vermelho ativa a partir do dia ${prog.alertStartDay}.`;
-        subEl.textContent = `${prevOnly} só preventiva, ${prevCorr} preventiva + corretiva, ${corrOnly} só corretiva. ${alertaTxt}`;
+        subEl.textContent = `${prevOnly} só preventiva, ${prevCorr} preventiva + corretiva, ${corrOnly} só corretiva (contando 1 visita por unidade). ${alertaTxt}`;
       }
 
-      // Barra de ritmo do mês (Pace)
+      // Barra de ritmo do mês (Pace — 1 visita por unidade: Preventiva ou Corretiva)
       const paceFill = document.getElementById('mt-pace-fill');
       const paceMarker = document.getElementById('mt-pace-marker');
       const paceText = document.getElementById('mt-pace-text');
@@ -7035,7 +7036,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         paceFill.style.width = `${Math.min(100, pct)}%`;
         paceMarker.style.left = `${Math.min(100, prog.elapsedPct)}%`;
         const diff = pct - prog.elapsedPct;
-        paceText.innerHTML = `<b>Ritmo de ${monthLabel}:</b> ${pct}% das preventivas feitas vs ${prog.elapsedPct}% do mês decorrido (linha amarela)`;
+        paceText.innerHTML = `<b>Ritmo de ${monthLabel}:</b> ${pct}% das unidades visitadas (prev. ou corr., 1 visita/unidade) vs ${prog.elapsedPct}% do mês decorrido (linha amarela)`;
         if (prog.isFuture) {
           paceBadge.textContent = 'Mês futuro';
           paceBadge.style.color = '#a6c6b1';
