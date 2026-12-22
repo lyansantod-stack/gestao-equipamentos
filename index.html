@@ -912,17 +912,55 @@ button.pt--sw-amarelo:hover {
   .numeros--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .numeros--5 .numero:last-child { grid-column: 1 / -1; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
 }
-.pt--mt-verde, .pt--mt-azul, .pt--mt-laranja, .pt--mt-vermelho, .pt--mt-outros {
+.pt--mt-verde, .pt--mt-azul, .pt--mt-laranja, .pt--mt-vermelho, .pt--mt-outros, .pt--mt-justificada {
   border-radius: 50%;
   transform: scale(1.18);
 }
 .pt--mt-verde { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .22), 0 0 12px rgba(34, 197, 94, .75); }
+.pt--mt-justificada { background: #10b981; box-shadow: 0 0 0 2px #fde047, 0 0 12px rgba(16, 185, 129, .85); }
 .pt--mt-azul { background: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, .24), 0 0 12px rgba(59, 130, 246, .8); }
 .pt--mt-laranja { background: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, .24), 0 0 12px rgba(249, 115, 22, .8); }
 .pt--mt-vermelho { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, .28), 0 0 14px rgba(239, 68, 68, .85); }
 .pt--mt-outros { background: #a78bfa; box-shadow: 0 0 0 3px rgba(167, 139, 250, .22), 0 0 10px rgba(167, 139, 250, .7); }
-button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover, button.pt--mt-vermelho:hover, button.pt--mt-outros:hover {
+button.pt--mt-verde:hover, button.pt--mt-justificada:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover, button.pt--mt-vermelho:hover, button.pt--mt-outros:hover {
   transform: scale(1.55);
+}
+.mt-just-card {
+  margin-top: 12px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #ecfdf5;
+  border: 1.5px solid #34d399;
+  display: grid;
+  gap: 8px;
+}
+.mt-just-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 800;
+  color: #065f46;
+}
+.mt-just-card__txt {
+  font-size: 13.5px;
+  color: var(--texto);
+  line-height: 1.45;
+  background: #fff;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border-left: 3px solid #10b981;
+}
+.mt-just-form {
+  margin-top: 12px;
+  padding: 14px 15px;
+  border-radius: 14px;
+  background: var(--aco-50);
+  border: 1.5px solid var(--aco-200);
+  display: grid;
+  gap: 10px;
 }
 .mt-badge-pct {
   padding: 2px 8px;
@@ -1986,6 +2024,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
             <span style="--cor: #4ade80"><i style="background:#22c55e; box-shadow:0 0 8px #22c55e;"></i>Apenas Preventiva</span>
             <span style="--cor: #60a5fa"><i style="background:#3b82f6; box-shadow:0 0 8px #3b82f6;"></i>Preventiva + Corretiva</span>
             <span style="--cor: #fb923c"><i style="background:#f97316; box-shadow:0 0 8px #f97316;"></i>Apenas Corretiva (conta como visita)</span>
+            <span style="--cor: #34d399"><i style="background:#10b981; box-shadow:0 0 0 2px #fde047;"></i>Justificada / Executada (Master)</span>
             <span style="--cor: #f87171"><i style="background:#ef4444; box-shadow:0 0 8px #ef4444;"></i>Sem visita nos últimos 10 dias</span>
             <span class="ok"><i></i>Aguardando visita no prazo</span>
             <span style="--cor: #c4b5fd"><i style="background:#a78bfa;"></i>Outros (Inst./Desmob.)</span>
@@ -2048,6 +2087,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
                   <option value="PREVENTIVA">Apenas Preventiva</option>
                   <option value="PREV_CORR">Preventiva + Corretiva</option>
                   <option value="CORRETIVA">Apenas Corretiva</option>
+                  <option value="JUSTIFICADA">Justificada / Executada (Master)</option>
                   <option value="SEM_VISITA">Sem visita</option>
                   <option value="OUTROS">Outros (Inst./Desmob.)</option>
                 </select>
@@ -3144,7 +3184,9 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
     function monthlyFingerprint(entry) {
       if (!entry) return '';
       const count = Array.isArray(entry.records) ? entry.records.length : 0;
-      return JSON.stringify([entry.updatedAt || '', entry.fileName || '', count]);
+      const justObj = (entry.justifications && typeof entry.justifications === 'object') ? entry.justifications : {};
+      const justSig = Object.keys(justObj).sort().map(k => `${k}:${justObj[k]?.savedAt || ''}:${justObj[k]?.reason || ''}`).join('|');
+      return JSON.stringify([entry.updatedAt || '', entry.fileName || '', count, justSig]);
     }
 
     // =========================================================================
@@ -6755,35 +6797,40 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       });
 
       const statusByEquip = new Map();
-      const counts = { PREVENTIVA: 0, PREV_CORR: 0, CORRETIVA: 0, ATRASADA_10D: 0, SEM_VISITA: 0, OUTROS: 0 };
+      const counts = { PREVENTIVA: 0, PREV_CORR: 0, CORRETIVA: 0, JUSTIFICADA: 0, ATRASADA_10D: 0, SEM_VISITA: 0, OUTROS: 0 };
+      const justMap = (entry && entry.justifications && typeof entry.justifications === 'object') ? entry.justifications : {};
 
       machinesData.forEach(m => {
         const list = omsByEquip.get(m.id) || [];
         const hasPrev = list.some(r => r._type === 'PREVENTIVA');
         const hasCorr = list.some(r => r._type === 'CORRETIVA');
         const hasOutros = list.some(r => r._type === 'OUTROS');
+        const justification = justMap[m.id] && justMap[m.id].reason ? justMap[m.id] : null;
+        const hasJust = !!justification;
 
         let status = 'SEM_VISITA';
         if (hasPrev && hasCorr) status = 'PREV_CORR';
         else if (hasPrev) status = 'PREVENTIVA';
         else if (hasCorr) status = 'CORRETIVA';
+        else if (hasJust) status = 'JUSTIFICADA';
         else if (hasOutros) status = 'OUTROS';
         else status = last10d ? 'ATRASADA_10D' : 'SEM_VISITA';
 
         counts[status]++;
-        statusByEquip.set(m.id, { status, oms: list, hasPrev, hasCorr, hasOutros, hasVisit: hasPrev || hasCorr });
+        statusByEquip.set(m.id, { status, oms: list, hasPrev, hasCorr, hasOutros, hasJust, justification, hasVisit: hasPrev || hasCorr || hasJust });
       });
 
       return { entry, records, omsByEquip, statusByEquip, unmatched, counts, useSmart, last10d, reclassifiedCount };
     }
 
     const MT_STATUS_META = {
-      PREVENTIVA:   { label: 'Apenas Preventiva',         short: 'Preventiva',     dotCls: 'pt--mt-verde',    cor: '#16a34a', dk: '#4ade80', bg: '#dcfce7', txt: '#15803d' },
-      PREV_CORR:    { label: 'Preventiva + Corretiva',    short: 'Prev. + Corr.',  dotCls: 'pt--mt-azul',     cor: '#2563eb', dk: '#60a5fa', bg: '#dbeafe', txt: '#1d4ed8' },
-      CORRETIVA:    { label: 'Apenas Corretiva',          short: 'Só Corretiva',   dotCls: 'pt--mt-laranja',  cor: '#ea580c', dk: '#fb923c', bg: '#ffedd5', txt: '#c2410c' },
-      ATRASADA_10D: { label: 'Sem visita (últ. 10 dias)', short: 'Alerta 10 dias', dotCls: 'pt--mt-vermelho', cor: '#dc2626', dk: '#f87171', bg: '#fee2e2', txt: '#b91c1c' },
-      SEM_VISITA:   { label: 'Aguardando visita',         short: 'Sem visita',     dotCls: '',                cor: '#94a3b8', dk: '#a6c6b1', bg: '#eef2ef', txt: '#536459' },
-      OUTROS:       { label: 'Outros (Inst./Desmob.)',    short: 'Outros',         dotCls: 'pt--mt-outros',   cor: '#7c3aed', dk: '#c4b5fd', bg: '#ede9fe', txt: '#6d28d9' }
+      PREVENTIVA:   { label: 'Apenas Preventiva',                 short: 'Preventiva',     dotCls: 'pt--mt-verde',       cor: '#16a34a', dk: '#4ade80', bg: '#dcfce7', txt: '#15803d' },
+      PREV_CORR:    { label: 'Preventiva + Corretiva',            short: 'Prev. + Corr.',  dotCls: 'pt--mt-azul',        cor: '#2563eb', dk: '#60a5fa', bg: '#dbeafe', txt: '#1d4ed8' },
+      CORRETIVA:    { label: 'Apenas Corretiva',                  short: 'Só Corretiva',   dotCls: 'pt--mt-laranja',     cor: '#ea580c', dk: '#fb923c', bg: '#ffedd5', txt: '#c2410c' },
+      JUSTIFICADA:  { label: 'Justificada / Executada (Master)',  short: 'Justificada',    dotCls: 'pt--mt-justificada', cor: '#10b981', dk: '#34d399', bg: '#d1fae5', txt: '#065f46' },
+      ATRASADA_10D: { label: 'Sem visita (últ. 10 dias)',         short: 'Alerta 10 dias', dotCls: 'pt--mt-vermelho',    cor: '#dc2626', dk: '#f87171', bg: '#fee2e2', txt: '#b91c1c' },
+      SEM_VISITA:   { label: 'Aguardando visita',                 short: 'Sem visita',     dotCls: '',                   cor: '#94a3b8', dk: '#a6c6b1', bg: '#eef2ef', txt: '#536459' },
+      OUTROS:       { label: 'Outros (Inst./Desmob.)',            short: 'Outros',         dotCls: 'pt--mt-outros',      cor: '#7c3aed', dk: '#c4b5fd', bg: '#ede9fe', txt: '#6d28d9' }
     };
 
     function populateMonthlyFilters() {
@@ -6874,10 +6921,14 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         const pontos = eqs.map(m => {
           const info = state.statusByEquip.get(m.id);
           const meta = MT_STATUS_META[info.status] || MT_STATUS_META.SEM_VISITA;
-          if (info.hasPrev || info.hasCorr) visitedTotal++;
+          if (info.hasVisit) visitedTotal++;
           if (info.status === 'ATRASADA_10D') redCount++;
 
-          const omSummary = info.oms.map(o => `OM ${o.om} (${o._type} • ${o.encerrado || o.solicitado}): ${o.explicacao || o.tarefa}`).join(' || ');
+          const omParts = info.oms.map(o => `OM ${o.om} (${o._type} • ${o.encerrado || o.solicitado}): ${o.explicacao || o.tarefa}`);
+          if (info.justification && info.justification.reason) {
+            omParts.unshift(`Justificativa Master (${info.justification.author || 'Master'}): ${info.justification.reason}`);
+          }
+          const omSummary = omParts.join(' || ');
           const titleTxt = `${esc(m.clientName)} (EQP ${esc(m.equipNumber)}) — ${meta.label}`;
 
           return `<button type="button" class="pt ${meta.dotCls}" title="${titleTxt}" aria-label="${titleTxt}" data-equip-id="${esc(m.id)}" data-client="${esc(m.clientName)}" data-eqp="${esc(m.equipNumber)}" data-status="${esc(info.status)}" data-om-count="${info.oms.length}" data-om-summary="${esc(omSummary)}" onclick="event.stopPropagation(); openMonthlyModal('${esc(m.id)}')"></button>`;
@@ -6908,21 +6959,21 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           if (!byTech[t]) byTech[t] = { total: 0, visited: 0, corrOnly: 0 };
           byTech[t].total++;
           const st = state.statusByEquip.get(m.id);
-          if (st && (st.hasPrev || st.hasCorr)) byTech[t].visited++;
+          if (st && st.hasVisit) byTech[t].visited++;
           if (st && st.status === 'CORRETIVA') byTech[t].corrOnly++;
         });
         const list = Object.entries(byTech).sort((a, b) => (b[1].visited / b[1].total) - (a[1].visited / a[1].total));
         techBarsEl.innerHTML = list.map(([t, info]) => {
           const pct = info.total ? Math.round((info.visited / info.total) * 100) : 0;
           const ativo = techVal === t ? 'ativo' : '';
-          return `<button type="button" class="mt-tech-bar ${ativo}" onclick="filtrarMensalTecnico('${esc(t)}')" title="${esc(t)}: ${info.visited} de ${info.total} unidades visitadas (prev. ou corr.)">
+          return `<button type="button" class="mt-tech-bar ${ativo}" onclick="filtrarMensalTecnico('${esc(t)}')" title="${esc(t)}: ${info.visited} de ${info.total} unidades visitadas/executadas">
             <b>${esc(t.replace('Técnico ', ''))}</b>
             <span class="uf__barra"><i style="width:${pct}%"></i></span>
             <span>${info.visited}/${info.total} (${pct}%)</span>
           </button>`;
         }).join('');
         if (techNotaEl) {
-          techNotaEl.textContent = 'Percentual considera unidades com ao menos 1 visita no mês — Preventiva e/ou Corretiva (bolinhas verdes, azuis e laranjas, contando 1 visita por unidade).';
+          techNotaEl.textContent = 'Percentual considera unidades com ao menos 1 visita no mês — Preventiva, Corretiva ou Justificada pelo Master (1 visita por unidade).';
         }
       }
 
@@ -6936,7 +6987,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           if (!ufs[uf]) ufs[uf] = { total: 0, visited: 0 };
           ufs[uf].total++;
           const st = state.statusByEquip.get(m.id);
-          if (st && (st.hasPrev || st.hasCorr)) ufs[uf].visited++;
+          if (st && st.hasVisit) ufs[uf].visited++;
         });
         const keys = Object.keys(ufs).sort((a, b) => (ufs[b].visited / ufs[b].total) - (ufs[a].visited / ufs[a].total) || a.localeCompare(b));
         ufEl.innerHTML = keys.map(uf => {
@@ -6982,10 +7033,11 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       const prevOnly = state.counts.PREVENTIVA;
       const prevCorr = state.counts.PREV_CORR;
       const corrOnly = state.counts.CORRETIVA;
+      const justificadas = state.counts.JUSTIFICADA || 0;
       const semVisita = state.counts.SEM_VISITA + state.counts.ATRASADA_10D;
       const outros = state.counts.OUTROS;
-      // Conta 1 visita única por unidade que teve Preventiva, Prev.+Corretiva ou Só Corretiva no mês
-      const visitedUnits = prevOnly + prevCorr + corrOnly;
+      // Conta 1 visita única por unidade que teve Preventiva, Prev.+Corretiva, Só Corretiva ou Justificada pelo Master no mês
+      const visitedUnits = prevOnly + prevCorr + corrOnly + justificadas;
       const pct = totalCount ? Math.round((visitedUnits / totalCount) * 100) : 0;
 
       // Atualiza badge na barra lateral esquerda
@@ -7024,7 +7076,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         const alertaTxt = state.last10d
           ? `Alerta vermelho ATIVO: ${semVisita} unidades ainda sem visita.`
           : `Faltam ${prog.daysLeft} dias para fechar o mês • alerta vermelho ativa a partir do dia ${prog.alertStartDay}.`;
-        subEl.textContent = `${prevOnly} só preventiva, ${prevCorr} preventiva + corretiva, ${corrOnly} só corretiva (contando 1 visita por unidade). ${alertaTxt}`;
+        const justTxt = justificadas > 0 ? `, ${justificadas} justificada(s) pelo Master` : '';
+        subEl.textContent = `${prevOnly} só preventiva, ${prevCorr} preventiva + corretiva, ${corrOnly} só corretiva${justTxt} (contando 1 visita por unidade). ${alertaTxt}`;
       }
 
       // Barra de ritmo do mês (Pace — 1 visita por unidade: Preventiva ou Corretiva)
@@ -7085,6 +7138,7 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
           `<button type="button" class="chip ${statusVal === 'PREVENTIVA' ? 'ativo' : ''} ${prevOnly ? '' : 'vazio'}" style="--cor:#22c55e" onclick="filtrarMensalStatus('PREVENTIVA')"><i></i>Só Preventiva <b>${prevOnly}</b></button>` +
           `<button type="button" class="chip ${statusVal === 'PREV_CORR' ? 'ativo' : ''} ${prevCorr ? '' : 'vazio'}" style="--cor:#3b82f6" onclick="filtrarMensalStatus('PREV_CORR')"><i></i>Prev. + Corretiva <b>${prevCorr}</b></button>` +
           `<button type="button" class="chip ${statusVal === 'CORRETIVA' ? 'ativo' : ''} ${corrOnly ? '' : 'vazio'}" style="--cor:#f97316" onclick="filtrarMensalStatus('CORRETIVA')"><i></i>Só Corretiva <b>${corrOnly}</b></button>` +
+          (justificadas || statusVal === 'JUSTIFICADA' ? `<button type="button" class="chip ${statusVal === 'JUSTIFICADA' ? 'ativo' : ''}" style="--cor:#10b981" onclick="filtrarMensalStatus('JUSTIFICADA')"><i></i>Justificada (Master) <b>${justificadas}</b></button>` : '') +
           `<button type="button" class="chip ${statusVal === 'SEM_VISITA' ? 'ativo' : ''} ${semVisita ? '' : 'vazio'}" style="--cor:${noneColor}" onclick="filtrarMensalStatus('SEM_VISITA')"><i></i>${noneLabel} <b>${semVisita}</b></button>` +
           (outros ? `<button type="button" class="chip ${statusVal === 'OUTROS' ? 'ativo' : ''}" style="--cor:#a78bfa" onclick="filtrarMensalStatus('OUTROS')"><i></i>Outros <b>${outros}</b></button>` : '');
       }
@@ -7115,8 +7169,8 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         return true;
       });
 
-      // Ordenação inteligente: Alerta vermelho / Só corretiva / Prev+Corr / Só Preventiva / Outros / Sem visita
-      const prio = { ATRASADA_10D: 0, CORRETIVA: 1, PREV_CORR: 2, PREVENTIVA: 3, OUTROS: 4, SEM_VISITA: 5 };
+      // Ordenação inteligente: Alerta vermelho / Só corretiva / Prev+Corr / Só Preventiva / Justificada / Outros / Sem visita
+      const prio = { ATRASADA_10D: 0, CORRETIVA: 1, PREV_CORR: 2, PREVENTIVA: 3, JUSTIFICADA: 4, OUTROS: 5, SEM_VISITA: 6 };
       const ordem = new Map(machinesData.map((m, i) => [m.id, i]));
       filtered.sort((a, b) => {
         const stA = state.statusByEquip.get(a.id).status;
@@ -7145,6 +7199,16 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         const metaLine = `<span>EQP <b>${esc(m.equipNumber)}</b></span><span>Cód. <b>${esc(m.clientCode)}</b></span><span>${ic('local')}${esc(m.state || 'SP')}</span><span>${ic('pessoa')}${esc(m.tech)}</span>`;
         const badgeHtml = `<span class="selo" style="--bg:${meta.bg}; --cor:${meta.txt};"><i style="width:9px; height:9px; border-radius:50%; background:${meta.cor}; display:inline-block;"></i>${esc(meta.label)}</span>`;
 
+        const justBoxHtml = (st.justification && st.justification.reason)
+          ? `<div class="mt-om-item" style="--cor:#10b981; background:#ecfdf5; border:1px solid #a7f3d0; margin-top:8px;">
+              <div class="mt-om-item__top">
+                <span style="color:#065f46;">✓ Justificada / Executada (Master)</span>
+                <span style="color:#047857; font-weight:500;">Por ${esc(curto(st.justification.author || 'Master'))} • ${esc(formatDateTime(st.justification.savedAt))}</span>
+              </div>
+              <div class="mt-om-item__exp">${esc(st.justification.reason)}</div>
+            </div>`
+          : '';
+
         const omsHtml = st.oms.length
           ? `<div class="mt-om-list">${st.oms.map(o => {
               const omCor = o._type === 'PREVENTIVA' ? '#16a34a' : (o._type === 'CORRETIVA' ? '#ea580c' : '#7c3aed');
@@ -7159,13 +7223,15 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
                 </div>
                 <div class="mt-om-item__exp">${esc(o.explicacao || o.tarefa || 'Sem observação')}</div>
               </div>`;
-            }).join('')}</div>`
-          : `<p style="margin:8px 0 0; font-size:13px; color:${st.status === 'ATRASADA_10D' ? '#b91c1c' : 'var(--texto-3)'}; font-weight:${st.status === 'ATRASADA_10D' ? '600' : '400'};">${st.status === 'ATRASADA_10D' ? 'Atenção: nenhuma visita encerrada nos últimos 10 dias do mês.' : 'Nenhuma OM encerrada registrada neste mês ainda.'}</p>`;
+            }).join('')}</div>${justBoxHtml}`
+          : (justBoxHtml || `<p style="margin:8px 0 0; font-size:13px; color:${st.status === 'ATRASADA_10D' ? '#b91c1c' : 'var(--texto-3)'}; font-weight:${st.status === 'ATRASADA_10D' ? '600' : '400'};">${st.status === 'ATRASADA_10D' ? 'Atenção: nenhuma visita encerrada nos últimos 10 dias do mês.' : 'Nenhuma OM encerrada registrada neste mês ainda.'}</p>`);
 
         const lastOm = st.oms.length ? st.oms[st.oms.length - 1] : null;
         const whenHtml = st.oms.length
           ? `<div class="oc__quando"><b>${st.oms.length}</b> ${st.oms.length === 1 ? 'OM no mês' : 'OMs no mês'}<br>Último encerr.: <b>${esc(lastOm.encerrado || lastOm.solicitado || '-')}</b></div>`
-          : `<div class="oc__quando">${st.status === 'ATRASADA_10D' ? '<b style="color:#b91c1c;">Programar visita urgente</b>' : 'Aguardando agendamento / encerramento da OM.'}</div>`;
+          : st.hasJust
+            ? `<div class="oc__quando"><b style="color:#065f46;">Contabilizada pelo Master</b><br>${esc(formatDateTime(st.justification.savedAt))}</div>`
+            : `<div class="oc__quando">${st.status === 'ATRASADA_10D' ? '<b style="color:#b91c1c;">Programar visita urgente</b>' : 'Aguardando agendamento / encerramento da OM.'}</div>`;
 
         return `<article class="oc oc--sw" style="--cor:${meta.cor};">
           <div class="oc__info">
@@ -7202,15 +7268,18 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
       badge.innerHTML = `<i style="width:9px; height:9px; border-radius:50%; background:${meta.cor}; display:inline-block;"></i>${esc(meta.label)}`;
       document.getElementById('mt-modal-month-badge').textContent = formatMonthLabel(currentMonthlyKey);
 
-      const body = document.getElementById('mt-modal-body');
+      const isMaster = !!(currentUser && currentUser.role === 'MASTER');
+      const just = st.justification;
+
+      let mainHtml = '';
       if (!st.oms.length) {
-        body.innerHTML = `<div class="bloco">
+        mainHtml = `<div class="bloco">
           <h4>Situação em ${esc(formatMonthLabel(currentMonthlyKey))}</h4>
-          <p style="margin:0; color:var(--texto-2); font-size:14px;">Nenhuma Ordem de Manutenção encerrada foi encontrada para este equipamento na planilha importada deste mês.</p>
+          <p style="margin:0; color:var(--texto-2); font-size:14px;">${just ? 'Não há OM encerrada na planilha deste mês, mas esta unidade foi <b>justificada e contabilizada como executada</b> pelo Controlador Master.' : 'Nenhuma Ordem de Manutenção encerrada foi encontrada para este equipamento na planilha importada deste mês.'}</p>
           ${st.status === 'ATRASADA_10D' ? '<p style="margin:10px 0 0; color:#b91c1c; font-weight:600; font-size:13.5px;">🔴 Alerta ativo: unidade sem visita na reta final do mês.</p>' : ''}
         </div>`;
       } else {
-        body.innerHTML = `<div class="bloco">
+        mainHtml = `<div class="bloco">
           <h4>OMs Encerradas (${st.oms.length})</h4>
           <div style="display:grid; gap:12px;">
             ${st.oms.map(o => {
@@ -7243,7 +7312,212 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         </div>`;
       }
 
+      let justSectionHtml = '';
+      if (just) {
+        justSectionHtml = `
+          <div class="mt-just-card">
+            <div class="mt-just-card__head">
+              <span>✅ Contabilizada como executada (Justificativa Master)</span>
+              <span style="font-size:11.5px; font-weight:600; color:#047857;">${esc(formatDateTime(just.savedAt))}</span>
+            </div>
+            <div class="mt-just-card__txt">${esc(just.reason)}</div>
+            <div style="font-size:12px; color:#047857;">Validado por <b>${esc(just.author || 'Controlador Master')}</b></div>
+            ${isMaster ? `
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                <button type="button" class="btn btn--claro btn--sm" onclick="toggleMonthlyJustificationForm(true)">${ic('lapis', 'ico--sm')}Editar justificativa</button>
+                <button type="button" class="btn btn--perigo btn--sm" onclick="removeMonthlyJustification('${esc(m.id)}')">${ic('lixo', 'ico--sm')}Remover justificativa</button>
+              </div>
+            ` : `<div style="font-size:11.5px; color:var(--texto-3);">🔒 Somente o Controlador Master (com senha master) pode editar ou remover esta justificativa.</div>`}
+          </div>
+        `;
+      } else if (isMaster) {
+        justSectionHtml = `
+          <div class="bloco" style="margin-top:12px;">
+            <button type="button" id="mt-btn-open-just" class="btn btn--primario" style="width:100%; justify-content:center;" onclick="toggleMonthlyJustificationForm(true)">
+              ${ic('cadeado', 'ico--sm')}Justificar e contabilizar como executada (Master)
+            </button>
+          </div>
+        `;
+      } else {
+        justSectionHtml = `
+          <div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--aco-50); border:1px solid var(--aco-200); font-size:12px; color:var(--texto-3);">
+            🔒 Somente a conta <b>Controlador Master</b> (com senha master) pode justificar e contabilizar manualmente esta unidade como executada.
+          </div>
+        `;
+      }
+
+      const masterFormHtml = isMaster ? `
+        <form id="mt-just-form-wrap" class="mt-just-form hidden" onsubmit="saveMonthlyJustification(event, '${esc(m.id)}')">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <b style="font-size:13.5px; color:var(--texto);">🔒 ${just ? 'Editar justificativa Master' : 'Justificar e contabilizar como executada'}</b>
+            <button type="button" class="icone-btn icone-btn--sm" onclick="toggleMonthlyJustificationForm(false)" title="Fechar formulário">${ic('x', 'ico--sm')}</button>
+          </div>
+          <div>
+            <label class="rotulo" for="mt-just-reason">Justificativa / Motivo</label>
+            <textarea id="mt-just-reason" class="campo-texto" rows="3" placeholder="Ex.: Visita executada em campo sem OM encerrada no ERP, cliente em reforma/férias coletivas, atendimento validado com o cliente..." required>${esc(just ? just.reason : '')}</textarea>
+          </div>
+          <div>
+            <label class="rotulo" for="mt-just-pass">Senha Master (obrigatória para salvar)</label>
+            <input type="password" id="mt-just-pass" class="campo-input" placeholder="Digite sua senha Master" autocomplete="current-password" required>
+          </div>
+          <div id="mt-just-err" class="erro hidden"></div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn btn--claro btn--sm" onclick="toggleMonthlyJustificationForm(false)">Cancelar</button>
+            <button type="submit" id="mt-just-save-btn" class="btn btn--primario btn--sm">${ic('ok', 'ico--sm')}Confirmar e contabilizar</button>
+          </div>
+        </form>
+      ` : '';
+
+      const body = document.getElementById('mt-modal-body');
+      body.innerHTML = mainHtml + justSectionHtml + masterFormHtml;
+
       document.getElementById('modal-monthly-detail').classList.remove('hidden');
+    }
+
+    function verifyMasterPassword(inputPass) {
+      const entered = String(inputPass || '').trim();
+      if (!entered) return false;
+      const masterUsers = usersData.filter(u => u.id === 'usr-master' || u.role === 'MASTER');
+      if (masterUsers.length) {
+        return masterUsers.some(u => String(u.pass || '').trim() === entered);
+      }
+      return entered === '123456';
+    }
+
+    function toggleMonthlyJustificationForm(show) {
+      if (!currentUser || currentUser.role !== 'MASTER') {
+        alert('🔒 Apenas a conta Master pode justificar e editar esta informação.');
+        return;
+      }
+      const form = document.getElementById('mt-just-form-wrap');
+      const openBtn = document.getElementById('mt-btn-open-just');
+      const errEl = document.getElementById('mt-just-err');
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+      if (form) form.classList.toggle('hidden', !show);
+      if (openBtn) openBtn.classList.toggle('hidden', !!show);
+      if (show) {
+        const passEl = document.getElementById('mt-just-pass');
+        if (passEl) passEl.value = '';
+        setTimeout(() => { document.getElementById('mt-just-reason')?.focus(); }, 40);
+      }
+    }
+
+    async function saveMonthlyJustification(e, equipId) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'MASTER') {
+        alert('🔒 Apenas a conta Master pode justificar e contabilizar como executada.');
+        return;
+      }
+      const m = machinesData.find(x => x.id === equipId);
+      if (!m) return;
+
+      const reason = (document.getElementById('mt-just-reason')?.value || '').trim();
+      const pass = (document.getElementById('mt-just-pass')?.value || '').trim();
+      const errEl = document.getElementById('mt-just-err');
+
+      if (!reason) {
+        if (errEl) { errEl.textContent = '⚠️ Informe a justificativa antes de salvar.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      if (!verifyMasterPassword(pass)) {
+        if (errEl) { errEl.textContent = '❌ Senha Master incorreta! Somente a senha Master pode autorizar esta justificativa.'; errEl.classList.remove('hidden'); }
+        document.getElementById('mt-just-pass')?.focus();
+        return;
+      }
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+
+      const mk = currentMonthlyKey;
+      const nowIso = new Date().toISOString();
+      const authorName = currentUser.name || 'Controlador Master';
+
+      if (!monthlyOmsData[mk]) {
+        monthlyOmsData[mk] = {
+          monthKey: mk,
+          fileName: 'Justificativa Master',
+          updatedAt: nowIso,
+          updatedBy: authorName,
+          records: [],
+          justifications: {}
+        };
+      }
+      if (!monthlyOmsData[mk].justifications || typeof monthlyOmsData[mk].justifications !== 'object') {
+        monthlyOmsData[mk].justifications = {};
+      }
+
+      monthlyOmsData[mk].justifications[equipId] = {
+        reason,
+        author: authorName,
+        savedAt: nowIso
+      };
+      monthlyOmsData[mk].updatedAt = nowIso;
+      monthlyOmsData[mk].updatedBy = authorName;
+      saveMonthlyLocalCache();
+
+      addHistoryLog({
+        action: 'IMPORTACAO_OM',
+        author: authorName,
+        equipId: m.id,
+        clientName: m.clientName,
+        clientCode: m.clientCode,
+        equipNumber: m.equipNumber,
+        details: `✅ JUSTIFICATIVA MENSAL MASTER (${formatMonthLabel(mk)}): EQP ${m.equipNumber} (${m.clientName}) contabilizada como executada por ${authorName}. Motivo: "${reason}"`
+      });
+
+      const btn = document.getElementById('mt-just-save-btn');
+      if (btn) btn.disabled = true;
+      try {
+        await pushCloudData({ monthlyOmsChanges: { [mk]: monthlyOmsData[mk] } });
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+
+      renderMonthlyView();
+      renderHistoryView();
+      openMonthlyModal(equipId);
+      showRealtimeToast(`EQP ${m.equipNumber} (${m.clientName}) justificada e contabilizada como executada!`);
+    }
+
+    async function removeMonthlyJustification(equipId) {
+      if (!currentUser || currentUser.role !== 'MASTER') {
+        alert('🔒 Apenas a conta Master pode remover esta justificativa.');
+        return;
+      }
+      const m = machinesData.find(x => x.id === equipId);
+      if (!m) return;
+
+      const pass = prompt(`🔒 CONFIRMAÇÃO MASTER\n\nDigite sua senha Master para remover a justificativa de ${m.clientName} (EQP ${m.equipNumber}) em ${formatMonthLabel(currentMonthlyKey)}:`);
+      if (pass === null) return;
+      if (!verifyMasterPassword(pass)) {
+        alert('❌ Senha Master incorreta! A justificativa não foi alterada.');
+        return;
+      }
+
+      const mk = currentMonthlyKey;
+      const entry = monthlyOmsData[mk];
+      if (!entry || !entry.justifications || !entry.justifications[equipId]) return;
+
+      const nowIso = new Date().toISOString();
+      const authorName = currentUser.name || 'Controlador Master';
+      delete entry.justifications[equipId];
+      entry.updatedAt = nowIso;
+      entry.updatedBy = authorName;
+      saveMonthlyLocalCache();
+
+      addHistoryLog({
+        action: 'IMPORTACAO_OM',
+        author: authorName,
+        equipId: m.id,
+        clientName: m.clientName,
+        clientCode: m.clientCode,
+        equipNumber: m.equipNumber,
+        details: `🗑️ JUSTIFICATIVA MENSAL REMOVIDA (${formatMonthLabel(mk)}): EQP ${m.equipNumber} (${m.clientName}) por ${authorName}.`
+      });
+
+      await pushCloudData({ monthlyOmsChanges: { [mk]: entry } });
+      renderMonthlyView();
+      renderHistoryView();
+      openMonthlyModal(equipId);
+      showRealtimeToast(`Justificativa removida de EQP ${m.equipNumber}.`);
     }
 
     function closeMonthlyModal() {
@@ -7435,12 +7709,16 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         } else {
           finalRecs = newRecs;
         }
+        const prevJust = (monthlyOmsData[mk] && monthlyOmsData[mk].justifications && typeof monthlyOmsData[mk].justifications === 'object')
+          ? { ...monthlyOmsData[mk].justifications }
+          : {};
         const entry = {
           monthKey: mk,
           fileName: file.name,
           updatedAt: nowIso,
           updatedBy: authorName,
-          records: finalRecs
+          records: finalRecs,
+          justifications: prevJust
         };
         monthlyOmsData[mk] = entry;
         cloudPatch[mk] = entry;
@@ -7576,7 +7854,11 @@ button.pt--mt-verde:hover, button.pt--mt-azul:hover, button.pt--mt-laranja:hover
         const meta = MT_STATUS_META[st.status] || MT_STATUS_META.SEM_VISITA;
         const prevs = st.oms.filter(o => o._type === 'PREVENTIVA').map(o => o.om).join(', ');
         const corrs = st.oms.filter(o => o._type === 'CORRETIVA').map(o => o.om).join(', ');
-        const dets = st.oms.map(o => `OM ${o.om} (${o._type} ${o.encerrado}): ${o.explicacao || o.tarefa}`).join(' | ');
+        const detParts = st.oms.map(o => `OM ${o.om} (${o._type} ${o.encerrado}): ${o.explicacao || o.tarefa}`);
+        if (st.justification && st.justification.reason) {
+          detParts.unshift(`JUSTIFICADA MASTER (${st.justification.author || 'Master'}): ${st.justification.reason}`);
+        }
+        const dets = detParts.join(' | ');
         return [
           currentMonthlyKey,
           m.equipNumber,
