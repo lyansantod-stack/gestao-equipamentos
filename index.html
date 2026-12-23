@@ -6732,26 +6732,56 @@ button.pt--mt-verde:hover, button.pt--mt-justificada:hover, button.pt--mt-azul:h
       return { type: 'OUTROS', reclassified: false, manual: false };
     }
 
+    function pickBestCandidateForOm(candidates, rec) {
+      if (!Array.isArray(candidates) || !candidates.length) return null;
+      if (candidates.length === 1) return candidates[0];
+
+      // 1. Desambigua pelo técnico da OM / solicitante (ex.: Cód. 317 / EQP 160 -> INDA-ALERE Otávio vs BRAG-ALERE Anderson)
+      const omTechFirst = normalizeTextMT(rec.tecnico || '').split(' ')[0];
+      const omSolFirst = normalizeTextMT(rec.solicitante || '').split(' ')[0];
+      if (omTechFirst) {
+        const byTech = candidates.find(m => normalizeTextMT(m.tech || '').replace(/^tecnico\s+/, '').split(' ')[0] === omTechFirst);
+        if (byTech) return byTech;
+      }
+      if (omSolFirst) {
+        const bySol = candidates.find(m => normalizeTextMT(m.tech || '').replace(/^tecnico\s+/, '').split(' ')[0] === omSolFirst);
+        if (bySol) return bySol;
+      }
+
+      // 2. Fallback: tenta palavras-chave do nome da unidade na explicação/cliente
+      const textHint = normalizeTextMT(`${rec.clientName || ''} ${rec.explicacao || ''}`);
+      let best = candidates[0];
+      let bestScore = -1;
+      candidates.forEach(m => {
+        const tokens = normalizeTextMT(m.clientName || '').split(/[\s\-./]+/).filter(t => t.length >= 3);
+        let score = 0;
+        tokens.forEach(tk => { if (textHint.includes(tk)) score++; });
+        if (score > bestScore) { bestScore = score; best = m; }
+      });
+      return best;
+    }
+
     function matchOmToMachine(rec, indexMaps) {
       const cod = String(rec.clientCode || '').trim();
       const rawEqp = String(rec.equipto || '').trim();
       const baseEqp = rawEqp.split('.')[0].replace(/^0+(?=\d)/, '').trim();
 
-      // 1. Correspondência exata por (Cód.Cliente + N° EQP base)
+      // 1. Correspondência exata por (Cód.Cliente + N° EQP base), desambiguando quando há 2 unidades com mesmo Cód/EQP
       const pairKey = `${cod}|${baseEqp}`;
-      if (indexMaps.byPair.has(pairKey)) return indexMaps.byPair.get(pairKey);
+      if (indexMaps.byPair.has(pairKey)) {
+        return pickBestCandidateForOm(indexMaps.byPair.get(pairKey), rec);
+      }
 
       // 2. Fallback: se cliente interno fábrica (código 4), nunca associa a cliente da frota
       if (cod === '4') return null;
 
       // 3. Fallback por N° EQP único (quando a máquina mudou de código de cliente)
       if (baseEqp && indexMaps.byEqp.has(baseEqp) && indexMaps.byEqp.get(baseEqp).length === 1) {
-        // Evita associar desmobilização ou código totalmente diferente de outra planta se não bater
         const cand = indexMaps.byEqp.get(baseEqp)[0];
         if (cand.clientCode === cod) return cand;
       }
 
-      // 4. Fallback por Cód.Cliente único (quando cliente só possui 1 equipamento cadastrado)
+      // 4. Fallback por Cód.Cliente único (quando cliente só possui 1 equipamento cadastrado e a OM veio sem N° EQP)
       if (cod && indexMaps.byCode.has(cod) && indexMaps.byCode.get(cod).length === 1 && !baseEqp) {
         return indexMaps.byCode.get(cod)[0];
       }
@@ -6771,7 +6801,9 @@ button.pt--mt-verde:hover, button.pt--mt-justificada:hover, button.pt--mt-azul:h
       machinesData.forEach(m => {
         const c = String(m.clientCode || '').trim();
         const e = String(m.equipNumber || '').replace(/^0+(?=\d)/, '').trim();
-        byPair.set(`${c}|${e}`, m);
+        const pk = `${c}|${e}`;
+        if (!byPair.has(pk)) byPair.set(pk, []);
+        byPair.get(pk).push(m);
         if (!byEqp.has(e)) byEqp.set(e, []);
         byEqp.get(e).push(m);
         if (!byCode.has(c)) byCode.set(c, []);
