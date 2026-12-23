@@ -2751,7 +2751,7 @@ button.pt--mt-verde:hover, button.pt--mt-justificada:hover, button.pt--mt-azul:h
       { clientName: 'PELO-HPR BIG', clientCode: '108', equipNumber: '82', tech: 'Técnico Anderson', state: 'RS' },
       { clientName: 'TAUB-CARREF', clientCode: '210', equipNumber: '116', tech: 'Técnico Anderson', state: 'SP' },
       { clientName: 'MOGI-AGCO', clientCode: '322', equipNumber: '79', tech: 'Técnico Anderson', state: 'SP' },
-      { clientName: 'BRAG-ALERE', clientCode: '317', equipNumber: '160', tech: 'Técnico Anderson', state: 'SP', customId: 'EQP-317-160-BRAG' },
+      { clientName: 'BRAG-ALERE', clientCode: '317', equipNumber: '142', tech: 'Técnico Anderson', state: 'SP' },
       { clientName: 'CAXIA-SEARA', clientCode: '475', equipNumber: '51', tech: 'Técnico Anderson', state: 'RS' },
 
       // Técnico Cauê (31)
@@ -2776,8 +2776,8 @@ button.pt--mt-verde:hover, button.pt--mt-justificada:hover, button.pt--mt-azul:h
       { clientName: 'JOAO-ROCHE', clientCode: '328', equipNumber: '137', tech: 'Técnico Cauê', state: 'SP' },
       { clientName: '02-CHAC-CARREFOUR', clientCode: '236', equipNumber: '117', tech: 'Técnico Cauê', state: 'SP' },
       { clientName: 'MORU-IBIS', clientCode: '323', equipNumber: '124', tech: 'Técnico Cauê', state: 'SP' },
-      { clientName: 'VILA O.-INSPER', clientCode: '349', equipNumber: '87', tech: 'Técnico Cauê', state: 'SP' },
-      { clientName: 'ITAI-INSPER', clientCode: '349', equipNumber: '192', tech: 'Técnico Cauê', state: 'SP' },
+      { clientName: 'VILA O.-INSPER', clientCode: '349', equipNumber: '192', tech: 'Técnico Cauê', state: 'SP' },
+      { clientName: 'ITAI-INSPER', clientCode: '349', equipNumber: '87', tech: 'Técnico Cauê', state: 'SP' },
       { clientName: 'VILA 0.-PULLMAN', clientCode: '301', equipNumber: '74', tech: 'Técnico Cauê', state: 'SP' },
       { clientName: 'BUTA-FACULDADE', clientCode: '270', equipNumber: '200', tech: 'Técnico Cauê', state: 'SP' },
       { clientName: 'MORU-HOSPITAL', clientCode: '270', equipNumber: '139', tech: 'Técnico Cauê', state: 'SP' },
@@ -2892,7 +2892,16 @@ button.pt--mt-verde:hover, button.pt--mt-justificada:hover, button.pt--mt-azul:h
       { clientName: 'CATA-COFCO', clientCode: '417', equipNumber: '22', tech: 'Técnico Otávio', state: 'SP' },
       { clientName: 'SESB-COFCO', clientCode: '418', equipNumber: '25', tech: 'Técnico Otávio', state: 'SP' },
       { clientName: 'MERI-COFCO', clientCode: '24', equipNumber: '34', tech: 'Técnico Otávio', state: 'SP' },
-      { clientName: 'CAMP-SANTA CASA', clientCode: '412', equipNumber: '33', tech: 'Técnico Otávio', state: 'SP' }
+      { clientName: 'CAMP-SANTA CASA', clientCode: '412', equipNumber: '33', tech: 'Técnico Otávio', state: 'SP' },
+      { clientName: 'OURI-CORBION', clientCode: '463', equipNumber: '49', tech: 'Técnico Otávio', state: 'SP' },
+
+      // Técnico Leandro (6)
+      { clientName: 'BELE-NACIONAL', clientCode: '364', equipNumber: '35', tech: 'Técnico Leandro', state: 'SP' },
+      { clientName: 'VALE-FINDS', clientCode: '430', equipNumber: '141', tech: 'Técnico Leandro', state: 'SP' },
+      { clientName: 'BELE-SANTOS BRA', clientCode: '281', equipNumber: '146', tech: 'Técnico Leandro', state: 'SP' },
+      { clientName: 'MIRA-CAIMAN', clientCode: '470', equipNumber: '201', tech: 'Técnico Leandro', state: 'SP' },
+      { clientName: 'VITO-VALE', clientCode: '426', equipNumber: '32', tech: 'Técnico Leandro', state: 'SP' },
+      { clientName: 'PAULI-PETRO', clientCode: '453', equipNumber: '136', tech: 'Técnico Leandro', state: 'SP' }
     ];
 
     const INITIAL_USERS = [
@@ -6766,24 +6775,27 @@ button.pt--mt-verde:hover, button.pt--mt-justificada:hover, button.pt--mt-azul:h
       const rawEqp = String(rec.equipto || '').trim();
       const baseEqp = rawEqp.split('.')[0].replace(/^0+(?=\d)/, '').trim();
 
-      // 1. Correspondência exata por (Cód.Cliente + N° EQP base), desambiguando quando há 2 unidades com mesmo Cód/EQP
-      const pairKey = `${cod}|${baseEqp}`;
-      if (indexMaps.byPair.has(pairKey)) {
-        return pickBestCandidateForOm(indexMaps.byPair.get(pairKey), rec);
+      // Cliente interno fábrica (código 4) ou sem código nunca associa a cliente da frota
+      if (!cod || cod === '4') return null;
+
+      // 1. PRIMEIRO: verifica o Cliente (Cód.Cliente) na frota
+      const clientMachines = indexMaps.byCode.get(cod) || [];
+      if (!clientMachines.length) return null;
+
+      // 2. DEPOIS: dentro das máquinas desse cliente, verifica o N° do Equipamento exato
+      //    (essencial para clientes com 2+ máquinas em locais diferentes, como 317/142 vs 317/160, 349/192 vs 349/87, 42/45-89-6, etc.)
+      if (baseEqp) {
+        const exactByEquip = clientMachines.filter(m =>
+          String(m.equipNumber || '').replace(/^0+(?=\d)/, '').trim() === baseEqp
+        );
+        if (exactByEquip.length === 1) return exactByEquip[0];
+        if (exactByEquip.length > 1) return pickBestCandidateForOm(exactByEquip, rec);
+        return null;
       }
 
-      // 2. Fallback: se cliente interno fábrica (código 4), nunca associa a cliente da frota
-      if (cod === '4') return null;
-
-      // 3. Fallback por N° EQP único (quando a máquina mudou de código de cliente)
-      if (baseEqp && indexMaps.byEqp.has(baseEqp) && indexMaps.byEqp.get(baseEqp).length === 1) {
-        const cand = indexMaps.byEqp.get(baseEqp)[0];
-        if (cand.clientCode === cod) return cand;
-      }
-
-      // 4. Fallback por Cód.Cliente único (quando cliente só possui 1 equipamento cadastrado e a OM veio sem N° EQP)
-      if (cod && indexMaps.byCode.has(cod) && indexMaps.byCode.get(cod).length === 1 && !baseEqp) {
-        return indexMaps.byCode.get(cod)[0];
+      // 3. Fallback: se a OM veio sem N° de equipamento, só vincula automaticamente se o cliente tiver 1 única máquina
+      if (clientMachines.length === 1) {
+        return clientMachines[0];
       }
 
       return null;
